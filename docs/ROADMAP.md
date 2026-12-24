@@ -12,8 +12,8 @@
 
 The original project's case study reports 65% less creation time. That is a result of the original, not of this prototype.
 
-## Now: 0.1.0
-- Publish the repository, create the database, deploy, run the smoke test.
+## Now: 0.1.1
+- Release the Safari fix and confirm it live. (0.1.0 went live on 24 December 2026.)
 - Portfolio card and case-study link, after the site is live.
 
 ## Next: 0.2.0

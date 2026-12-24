@@ -22,6 +22,7 @@ expect "GET /api/health" "$(fetch health "$BASE/api/health")" 200
 grep -q '"status":"ok"' "$tmp/health.b" && ok "status ok" || bad "health: $(head -c 300 "$tmp/health.b")"
 grep -q '"agents":"ok"' "$tmp/health.b" && ok "agent canary gave 2 + 2 + 3 + 2" || bad "agent canary failed"
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then grep -qE '"commit":"[0-9a-f]{7,40}"' "$tmp/health.b" && ok "commit reported" || bad "health has no build commit"; fi
+grep -q '"visitorKey":"set"' "$tmp/health.b" && ok "visitor key set" || bad "VISITOR_HASH_KEY is missing: add it as a runtime secret (docs/SETUP.md)"
 [[ "$(header health x-trace-id)" =~ ^[0-9a-f]{32}$ ]] && ok "trace id present" || bad "trace id missing"
 
 echo "Page and headers"

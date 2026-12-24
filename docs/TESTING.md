@@ -26,10 +26,27 @@ Run `npm run test:unit`, `npm run test:e2e`, `npm run lighthouse`, `npm run smok
 | API-10 to API-14 | same | AI caps, fail-closed, bot check, images |
 | API-15 to API-19 | same | Rewrites, fault messages, purge, masking, pseudonyms |
 | E2E-01 to E2E-13 | `tests/e2e/journey.spec.js` | Brief to approved post, upload, undo, move, reload, CSV, PNG, server fault, HTML injection, AI image button, real font widths |
-| E2E-20 to E2E-25 | `tests/e2e/quality.spec.js` | axe on 4 screens, keyboard, 320 to 1440 px, phone dialog, headers, no outside requests or cookies |
+| E2E-20 to E2E-26 | `tests/e2e/quality.spec.js` | axe on 4 screens, keyboard, 320 to 1440 px, phone dialog, headers, no outside requests or cookies, posters visible |
+
+## Results: 0.1.1, 24 December 2026, before release
+| Check | Result |
+|---|---|
+| Unit, agent and API | 52 of 52 passed |
+| Browser, five profiles | 100 of 100 passed (20 × 5) |
+| Smoke script on Cloudflare's local runtime | 24 of 25. The failure is expected: that runtime has no `VISITOR_HASH_KEY` |
+
+Not run yet: CI on this version, and the live site with this version.
+
+## Results: 0.1.0 on the live site, 24 December 2026
+| Check | Result |
+|---|---|
+| CI on the released commit | All five jobs passed, including gitleaks, Semgrep, `npm audit` and Lighthouse |
+| Smoke script against the custom domain | 24 of 24 passed |
+| Sample brief to calendar, desktop Chrome and iPhone Safari profiles | 9 posts in both. **Posters blank in Safari** (fixed in 0.1.1) |
+| Smoke workflow's wait for the commit | Can't pass: health reported the branch name (fixed in 0.1.1) |
 
 ## Results: 0.1.0, 24 December 2026, before release
-Run on one Mac, against local servers. **Nothing has been tested on the live site, because it isn't deployed.**
+Run on one Mac, against local servers. Live results are above.
 
 | Check | Result |
 |---|---|

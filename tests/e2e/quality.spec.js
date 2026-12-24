@@ -16,6 +16,7 @@ test("E2E-21 keyboard: open a post, close it, and land back on the same day", as
   await page.keyboard.press("Escape"); await expect(page.locator("#panel")).toBeHidden(); await expect(tile).toBeFocused();
 });
 test("E2E-22 nothing scrolls sideways, at any size from 320 px", async ({ page }) => {
+  test.setTimeout(60_000); // ten page states; one took over 20 s on a busy CI runner
   for (const width of [320, 390, 768, 1080, 1440]) {
     await page.setViewportSize({ width, height: 800 }); await page.goto("/");
     const over = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -35,9 +36,14 @@ test("E2E-24 security headers and 404s on the real runtime", async ({ request })
   expect(h["content-security-policy"]).toContain("script-src 'self';"); expect(h["x-frame-options"]).toBe("DENY"); expect(h["x-trace-id"]).toMatch(/^[0-9a-f]{32}$/);
   for (const p of ["/.env", "/.git/HEAD", "/src/index.js", "/api/nope"]) expect((await request.get(p)).status(), p).toBe(404);
   expect((await request.post("/api/campaigns", { data: {}, headers: { origin: "https://evil.example" } })).status()).toBe(403);
-  expect((await (await request.get("/api/health")).json()).checks).toEqual({ database: "ok", agents: "ok", ai: "off" });
+  expect((await (await request.get("/api/health")).json()).checks).toMatchObject({ database: "ok", agents: "ok", ai: "off" });
 });
 test("E2E-25 no request leaves the site, and no cookie is set", async ({ page, baseURL, context }) => {
   const outside = []; page.on("request", (r) => { if (!r.url().startsWith(baseURL) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
   await create(page); expect(outside).toEqual([]); expect(await context.cookies()).toEqual([]);
+});
+test("E2E-26 every poster fills its tile, so it can be seen", async ({ page }) => {
+  await create(page);
+  const sizes = await page.locator(".tile").evaluateAll((tiles) => tiles.map((t) => { const a = t.getBoundingClientRect(), b = t.querySelector("svg, img").getBoundingClientRect(); return Math.max(Math.abs(a.width - b.width), Math.abs(a.height - b.height), Math.abs(a.top - b.top)); }));
+  expect(sizes).toHaveLength(9); expect(Math.max(...sizes)).toBeLessThanOrEqual(1);
 });

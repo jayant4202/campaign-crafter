@@ -2,12 +2,11 @@
 
 One brief in, a month of social posts out. Describe a brand and what it wants this month, and you get a calendar with a poster and a caption for every post, checked and ready for a person to edit and approve.
 
-This is a working prototype, rebuilt from the demo video of the original Campaign Crafter proof of concept. It is not deployed yet.
+This is a working prototype, rebuilt from the demo video of the original Campaign Crafter proof of concept. Try it at https://campaign-crafter.apps.jayantgoswami.com.
 
 ![A month of posts for a sample cricket club, with one post open for review](docs/screens/calendar.png)
 
-- **Version:** 0.1.0
-- **Planned address:** https://campaign-crafter.apps.jayantgoswami.com
+- **Version:** 0.1.1
 - **Cost to run:** nothing. The default writer uses no AI model, and everything fits Cloudflare's free plan.
 
 ## What it does

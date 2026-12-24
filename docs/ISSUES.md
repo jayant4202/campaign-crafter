@@ -10,5 +10,13 @@
 | CC-6 | English only. Captions can be edited into another language, but the reader and checker expect English | Low | Later |
 | CC-7 | No `package-lock.json` yet; CI uploads one to commit | Low | First commit after `npm install` |
 | CC-8 | Occasion dates cover India, the UK and a short worldwide list | Low | Add markets on demand |
+| CC-9 | On the custom domain, Cloudflare injects a bot-detection script and its analytics beacon. The security policy blocks both, so the browser console shows errors | Low, not visible to visitors | Accepted. Allowing the beacon (`WEB_ANALYTICS`) would break the "no third-party requests" promise in SECURITY; the bot script can't be allowed without weakening the policy |
 
-Fixed before release: see [CHANGELOG](../CHANGELOG.md).
+| Fixed | Found | Issue | Cause | Guarded by |
+|---|---|---|---|---|
+| 0.1.1 | 24 Dec 2026, live check | Posters blank in Safari | Safari ignores a percentage height inside a button sized by `aspect-ratio` | E2E-26 |
+| 0.1.1 | 24 Dec 2026, live check | Health reported the branch name | Dashboard deploys put it in `WORKERS_CI_COMMIT_SHA` | Smoke test |
+| 0.1.1 | 24 Dec 2026, CI | E2E-22 timed out | Ten page states in a 20 s limit | Limit raised to 60 s |
+
+Fixed before release:
+ see [CHANGELOG](../CHANGELOG.md).

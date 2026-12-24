@@ -10,7 +10,8 @@ const aiPosts = (input) => ({ response: { posts: JSON.parse(input.messages[1].co
 const aiEnv = (over = {}) => { const calls = []; return { calls, vars: { GENERATION_MODE: "workers-ai", REQUIRE_TURNSTILE: "false", AI: { run: async (m, i) => { calls.push(m); return i.messages ? aiPosts(i) : { image: "aGVsbG8=" }; } }, ...over } }; };
 
 test("API-01 health: ok, with the canary, commit and database", quiet(async () => {
-  const r = await makeApp().get("/api/health"); assert.equal(r.status, 200); assert.equal(r.data.status, "ok"); assert.deepEqual(r.data.checks, { database: "ok", agents: "ok", ai: "off" }); assert.ok(r.data.commit);
+  const r = await makeApp().get("/api/health"); assert.equal(r.status, 200); assert.equal(r.data.status, "ok"); assert.deepEqual(r.data.checks, { database: "ok", agents: "ok", ai: "off", visitorKey: "set" }); assert.ok(r.data.commit);
+  assert.equal((await makeApp({ VISITOR_HASH_KEY: "" }).get("/api/health")).data.checks.visitorKey, "missing");
 }));
 test("API-02 health reports a broken database, and AI asked for but not ready", quiet(async () => {
   const broken = { prepare: () => { throw new Error("d1 down"); } };

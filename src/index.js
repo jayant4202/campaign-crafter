@@ -77,8 +77,8 @@ async function createImage(ctx) {
   }
 }
 
-async function health({ cfg, repo, log: write }) {
-  const checks = { database: "off", agents: "failing", ai: cfg.ai.enabled ? "on" : cfg.ai.wanted ? "blocked" : "off" };
+async function health({ cfg, env, repo, log: write }) {
+  const checks = { database: "off", agents: "failing", ai: cfg.ai.enabled ? "on" : cfg.ai.wanted ? "blocked" : "off", visitorKey: env.VISITOR_HASH_KEY ? "set" : "missing" };
   if (repo) checks.database = await repo.ping().then(() => "ok", () => "failing");
   try {
     // Canary: the original demo's request must still give exactly 2 + 2 + 3 + 2.

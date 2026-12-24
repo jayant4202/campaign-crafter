@@ -1,7 +1,17 @@
 # Changelog
 Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/VERSION-HISTORY.md).
 
-## [0.1.0] - Unreleased
+## [0.1.1] - Unreleased
+### Fixed
+- Calendar posters were blank in Safari on iPhone, iPad and Mac.
+- `/api/health` reported the branch name instead of the commit after a deploy started from the Cloudflare dashboard, so the smoke test could never pass.
+- A browser test timed out now and then on busy CI machines.
+
+### Added
+- `/api/health` reports whether `VISITOR_HASH_KEY` is set, and the smoke test fails if it isn't.
+- A test in every browser that each poster can be seen.
+
+## [0.1.0] - 2026-12-24
 ### Added
 - Brief form with live reading of post counts, brand, offers, audience, colours and dates. Accepts a `.txt` file.
 - Planner that matches the requested number of posts exactly, week by week.

@@ -7,13 +7,14 @@
 4. Tag `vX.Y.Z`.
 
 ## Is it healthy?
-`GET /api/health` returns `ok`, `degraded` (database failing, or AI asked for but not ready) or `down` (HTTP 503: the agents can't produce the known 2 + 2 + 3 + 2 plan).
+`GET /api/health` returns `ok`, `degraded` (database failing, or AI asked for but not ready) or `down` (HTTP 503: the agents can't produce the known 2 + 2 + 3 + 2 plan). `visitorKey` is `set` or `missing`; it doesn't change the status, but the smoke test fails without it.
 
 ## When something breaks
 | Sign | Likely cause | Do |
 |---|---|---|
 | `down` | A bad release | Roll back |
 | `database: failing` | D1 outage, or migrations not applied | Check Cloudflare status; run `npm run deploy` |
+| `visitorKey: missing` | The secret was never added, or was added as a build variable. Request limits are weaker without it | Add `VISITOR_HASH_KEY` under Settings → Variables and Secrets |
 | `ai: blocked` | Missing key or binding | See `aiMissing` in the health response |
 | Visitors see "a lot of requests" | Shared office IP, or a flood | Raise `API_REQUESTS_PER_VISITOR_PER_MINUTE`, or add a Cloudflare rule |
 | A visitor quotes a reference | | Look it up ([OBSERVABILITY](OBSERVABILITY.md)) |
