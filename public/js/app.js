@@ -1,0 +1,369 @@
+// Campaign Crafter interface. All user and generated text is inserted as text, never as HTML.
+import { drawPoster, posterInk, posterText } from "./shared/art.js";
+import { analyseBrief, detectBrand, MARKETS, validateBrief } from "./shared/brief.js";
+import { parseCadence } from "./shared/cadence.js";
+import { checkPost } from "./shared/checker.js";
+import { daysIn, iso, longDate, MONTHS, parseMonth, upcomingMonths, WEEKDAYS, weekdayOf } from "./shared/dates.js";
+import { missingMoving, occasionsIn } from "./shared/occasions.js";
+import { parsePalette } from "./shared/palette.js";
+import { csvCell, hash, joinList, plural } from "./shared/text.js";
+import { SAMPLES } from "./samples.js";
+
+const $ = (id) => document.getElementById(id);
+const FIELDS = ["description", "brand", "goals", "audience", "outcomes", "cadence", "month", "market", "palette"];
+const STORE = "campaign-crafter.v1";
+const wide = matchMedia("(min-width:1080px)");
+let config = { maxPosts: 31, monthsAhead: 12, ai: false, turnstileSiteKey: "" };
+let state = { brief: null, campaign: null, traceId: "", notice: "" };
+let selected = null, fileName = "", brandTouched = false, opener = null, turnstileId = null;
+const images = new Map(); // AI images stay in memory: too large for local storage
+
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (k in el && typeof v !== "string") el[k] = v;
+    else if (v !== null && v !== undefined) el.setAttribute(k, v);
+  }
+  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+}
+const svg = (source) => document.importNode(new DOMParser().parseFromString(source, "image/svg+xml").documentElement, true);
+function poster(post, label = "") {
+  if (images.has(post.id)) return h("img", { src: images.get(post.id), alt: label });
+  const el = svg(drawPoster(post, state.campaign.colors, state.campaign.brand));
+  if (label) { el.setAttribute("role", "img"); el.setAttribute("aria-label", label); } else el.setAttribute("aria-hidden", "true");
+  return el;
+}
+let toastTimer;
+function toast(message, undo) {
+  clearTimeout(toastTimer);
+  $("toast").replaceChildren(h("div", {}, message, undo && h("button", { class: "link", type: "button", onclick: () => { $("toast").replaceChildren(); undo(); } }, "Undo")));
+  toastTimer = setTimeout(() => $("toast").replaceChildren(), undo ? 9000 : 4500);
+}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* private browsing: works without saving */ } };
+
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) });
+  } catch (e) { throw new Error(e.name === "TimeoutError" ? "That took too long. Please try again." : "We couldn’t reach the server. Check your connection and try again."); }
+  const data = await r.json().catch(() => null);
+  if (r.ok && data) return data;
+  const err = new Error(data?.error?.message || "Something went wrong. Please try again.");
+  err.fields = data?.error?.fields;
+  throw err;
+}
+
+// ---------- Brief ----------
+const readForm = () => ({ ...Object.fromEntries(FIELDS.map((f) => [f, $(f).value])), fileName });
+function fillForm(brief) { for (const f of FIELDS) if (brief[f] !== undefined && brief[f] !== "") $(f).value = brief[f]; brandTouched = Boolean(brief.brand); updateReading(); }
+
+function updateReading() {
+  const raw = readForm();
+  if (!brandTouched) raw.brand = $("brand").value = raw.description.trim() ? detectBrand(raw.description, fileName) : "";
+  const { brief } = validateBrief(raw);
+  const p = analyseBrief(brief);
+  const month = parseMonth(brief.month);
+  const cadence = brief.cadence ? parseCadence(brief.cadence, month, config) : null;
+  const palette = parsePalette(brief.palette, hash(p.brand));
+  const dates = occasionsIn(month, brief.market);
+  const skipped = missingMoving(month.year, brief.market);
+  const row = (label, ...value) => h("div", {}, h("dt", {}, label), h("dd", {}, ...value));
+  $("reading").replaceChildren(h("dl", {},
+    row("Posts", !cadence ? "Say how many and we’ll split them by week." : cadence.ok
+      ? [`${plural(cadence.total, "post")} in ${MONTHS[month.month - 1]}`, h("div", { class: "weeks" }, cadence.weeks.map((n, i) => h("div", {}, h("strong", {}, String(n)), ["1–7", "8–14", "15–21", `22–${daysIn(month.year, month.month)}`][i]))), ...cadence.notes.map((n) => h("p", { class: "hint" }, n))]
+      : h("span", { class: "error" }, cadence.error)),
+    row("Brand", p.brand || "Add a description to begin."),
+    row("Things to promote", p.offers.length ? joinList(p.offers) : "Nothing specific yet. Try “Promote gift cards and weekend classes” in desired outcomes."),
+    row("Talking to", p.audiences.length ? joinList(p.audiences) : "Add your audience."),
+    row("Colours", palette.matched ? "" : "Our suggestion, unless you name some.", h("div", { class: "swatches" }, palette.colors.map((c) => svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 32" aria-hidden="true"><rect width="44" height="32" fill="${c}"/></svg>`)))),
+    row(`Dates in ${MONTHS[month.month - 1]}`, dates.length ? h("ul", { class: "dates" }, dates.map((d) => h("li", {}, h("span", {}, `${d.day} ${MONTHS[month.month - 1].slice(0, 3)}`), d.evidence === "moves" ? `${d.name} (check date)` : d.name))) : "No major dates on our list.",
+      skipped.length ? h("p", { class: "hint" }, `Not listed because ${month.year} dates aren’t confirmed: ${joinList(skipped)}.`) : null)));
+}
+
+function showErrors(errors, message) {
+  for (const f of FIELDS) {
+    const box = $(`${f}-error`);
+    if (box) box.textContent = errors[f] ?? "";
+    if (errors[f]) $(f).setAttribute("aria-invalid", "true"); else $(f).removeAttribute("aria-invalid");
+  }
+  $("form-error").hidden = !message;
+  $("form-error").textContent = message ?? "";
+  const first = FIELDS.find((f) => errors[f]);
+  if (first) $(first).focus();
+}
+
+async function submit(event) {
+  event.preventDefault();
+  const { brief, errors } = validateBrief(readForm());
+  if (brief.cadence && brief.month) { const c = parseCadence(brief.cadence, parseMonth(brief.month), config); if (!c.ok) errors.cadence = c.error; }
+  if (Object.keys(errors).length) return showErrors(errors, null);
+  showErrors({}, null);
+  const button = $("submit");
+  button.disabled = true;
+  button.textContent = config.ai ? "Writing your posts…" : "Creating…";
+  try {
+    const data = await api("/api/campaigns", { brief, turnstileToken: turnstileId !== null ? window.turnstile?.getResponse(turnstileId) : undefined });
+    images.clear();
+    state = { brief, campaign: data.campaign, traceId: data.traceId, notice: data.notice ?? "" };
+    save();
+    showCalendar(true);
+  } catch (e) { showErrors(e.fields ?? {}, e.message); $("form-error").scrollIntoView({ block: "center" }); } finally {
+    button.disabled = false;
+    button.textContent = "Create calendar";
+    if (turnstileId !== null) window.turnstile?.reset(turnstileId);
+  }
+}
+
+async function loadFile(file) {
+  if (!file) return;
+  if (!/\.txt$/i.test(file.name) || file.size > 20480) { $("file-status").textContent = file.size > 20480 ? "That file is over 20 KB. Paste the important part instead." : "Only .txt files work here. You can also paste the text."; return; }
+  fileName = file.name;
+  $("description").value = (await file.text()).slice(0, 4000);
+  brandTouched = false;
+  $("file-status").textContent = `${file.name} added`;
+  updateReading();
+}
+
+// ---------- Calendar ----------
+const posts = () => state.campaign.posts;
+const current = () => posts().find((p) => p.id === selected);
+const findings = (post) => { const p = analyseBrief(state.brief); return checkPost(post, { brand: p.brand, corpus: p.corpus, year: parseMonth(state.campaign.month).year }, posts()); };
+const open = (post) => post.findings.filter((f) => f.level !== "note").length;
+const statusText = (p) => (p.approved ? "approved" : open(p) ? `${plural(open(p), "thing")} to check` : "ready to review");
+
+function showBrief() { closePanel(false); $("view-calendar").hidden = true; $("view-brief").hidden = false; scrollTo(0, 0); }
+function showCalendar(focus) {
+  $("view-brief").hidden = true;
+  $("view-calendar").hidden = false;
+  selected = null;
+  $("toast").replaceChildren();
+  renderCalendar();
+  if (wide.matches) openPost(posts()[0].id, false);
+  if (focus) { scrollTo(0, 0); $("calendar-title").focus({ preventScroll: true }); }
+}
+
+function renderCalendar() {
+  const c = state.campaign;
+  const { year, month } = parseMonth(c.month);
+  $("calendar-title").textContent = `${MONTHS[month - 1]} ${year} for ${c.brand}`;
+  const done = posts().filter((p) => p.approved).length, check = posts().filter((p) => !p.approved && open(p)).length;
+  $("calendar-summary").textContent = `${plural(posts().length, "post")}, ${done} approved${check ? `. ${check} ${check === 1 ? "needs" : "need"} a detail from you.` : "."}`;
+  $("notice").hidden = !state.notice;
+  $("notice").textContent = state.notice;
+
+  const byDay = new Map(posts().map((p) => [p.day, p]));
+  const cells = [...Array(weekdayOf(year, month, 1)).fill(null), ...Array.from({ length: daysIn(year, month) }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+  const cell = (day) => {
+    if (!day) return h("td", { class: "out" });
+    const p = byDay.get(day);
+    if (!p) return h("td", {}, h("span", { class: "num" }, String(day)));
+    return h("td", {}, h("button", { class: "tile", type: "button", "data-id": p.id, "aria-current": String(p.id === selected), onclick: (e) => openPost(p.id, true, e.currentTarget) },
+      h("span", { class: "vh" }, `${longDate(p.date)}: ${p.headline}. ${p.theme}, ${statusText(p)}`), poster(p), h("span", { class: "day", "aria-hidden": "true" }, String(day)), p.approved ? h("span", { class: "mark ok", "aria-hidden": "true" }, "✓") : open(p) ? h("span", { class: "mark", "aria-hidden": "true" }, "!") : null));
+  };
+  $("calendar").replaceChildren(
+    h("table", { class: "month" }, h("thead", {}, h("tr", {}, WEEKDAYS.map((d) => h("th", { scope: "col", abbr: d }, d.slice(0, 3))))),
+      h("tbody", {}, Array.from({ length: cells.length / 7 }, (_, w) => h("tr", {}, cells.slice(w * 7, w * 7 + 7).map(cell))))),
+    h("ul", { class: "agenda", "aria-label": "Posts in date order" }, [...posts()].sort((a, b) => a.day - b.day).map((p) => h("li", {}, h("button", { type: "button", onclick: (e) => openPost(p.id, true, e.currentTarget) }, h("b", {}, `${p.day} ${MONTHS[month - 1].slice(0, 3)}`), h("span", {}, p.theme, p.approved ? " ✓" : ""))))));
+
+  $("how").replaceChildren(
+    h("p", {}, "Each step is done by a separate agent. The ones that make things never approve their own work, and you have the last word."),
+    h("ol", {}, c.steps.map((s) => h("li", {}, h("strong", {}, `${s.agent}: `), s.summary))),
+    h("p", {}, c.writer === "built-in" ? "These captions came from the built-in writer, which reuses your brief’s own words. No AI model was used." : c.writer === "ai" ? "These captions were written by an AI model and checked by code. Read them carefully before publishing." : "Some captions were written by an AI model and some by the built-in writer. Each post says which."),
+    h("p", {}, "Reference: ", h("code", {}, state.traceId)));
+}
+
+function setSheet(on) {
+  const modal = on && !wide.matches;
+  document.body.classList.toggle("sheet", modal);
+  for (const el of [document.querySelector(".top"), document.querySelector("footer"), document.querySelector(".cal-head"), document.querySelector(".cal-grid>div")]) el.inert = modal;
+  if (modal) { $("panel").setAttribute("role", "dialog"); $("panel").setAttribute("aria-modal", "true"); } else { $("panel").removeAttribute("role"); $("panel").removeAttribute("aria-modal"); }
+}
+function openPost(id, focus, from) {
+  selected = id;
+  if (from) opener = from.dataset.id ?? null;
+  renderCalendar();
+  renderPanel();
+  $("panel").hidden = false;
+  $("panel").scrollTop = 0;
+  setSheet(true);
+  if (focus) $("panel").querySelector("h2").focus({ preventScroll: true });
+}
+function closePanel(refocus = true) {
+  const id = selected ?? opener;
+  selected = null;
+  $("panel").hidden = true;
+  setSheet(false);
+  if (!state.campaign || $("view-calendar").hidden) return;
+  renderCalendar();
+  if (refocus) document.querySelector(`.tile[data-id="${CSS.escape(id ?? "")}"]`)?.focus();
+}
+
+function renderChecks(post) {
+  const items = post.findings;
+  if (!items.length) return h("ul", { class: "checks clear", id: "checks" }, h("li", {}, "Nothing flagged. Read it once and approve."));
+  return h("ul", { class: "checks", id: "checks", "aria-label": "Before you publish" }, items.map((f) => h("li", {}, f.message)));
+}
+/** After an edit: re-check, refresh the poster and calendar, but leave the field being typed in alone. */
+function edited(post) {
+  post.approved = false;
+  post.findings = findings(post);
+  save();
+  renderCalendar();
+  $("checks").replaceWith(renderChecks(post));
+  $("poster").replaceChildren(poster(post, `Poster: ${post.headline}`));
+  renderApprove(post);
+}
+function renderApprove(post) {
+  const n = post.findings.filter((f) => f.level === "confirm" && f.code !== "blank").length;
+  $("approve").textContent = post.approved ? "Approved. Undo" : n ? "I’ve checked this. Approve" : "Approve";
+  $("approve").classList.toggle("primary", !post.approved);
+}
+function approve(post) {
+  if (!post.approved) {
+    const blocker = post.findings.find((f) => f.code === "blank" || f.level === "fix");
+    if (blocker) {
+      const field = /\[[^\]\n]{2,60}\]/.test(post.theme) ? $("edit-theme") : $("edit-caption"), blank = /\[[^\]\n]{2,60}\]/.exec(field.value);
+      toast(blocker.message);
+      field.focus({ preventScroll: true });
+      if (blank) field.setSelectionRange(blank.index, blank.index + blank[0].length); // typing replaces it
+      field.scrollIntoView({ block: "center" });
+      return;
+    }
+  }
+  post.approved = !post.approved;
+  save(); renderCalendar(); renderApprove(post);
+  if (post.approved) toast(posts().every((p) => p.approved) ? "That’s the whole month approved." : "Approved.");
+}
+
+function renderPanel() {
+  const post = current();
+  const list = [...posts()].sort((a, b) => a.day - b.day), at = list.indexOf(post);
+  const { year, month } = parseMonth(state.campaign.month);
+  const field = (id, label, value, rows, apply, max) => h("div", { class: "field" }, h("label", { for: id }, label),
+    rows ? h("textarea", { id, rows: String(rows), maxlength: String(max), oninput: (e) => { apply(e.target.value); edited(post); } }, value) : h("input", { id, type: "text", value, maxlength: String(max), oninput: (e) => { apply(e.target.value); edited(post); } }));
+  const taken = new Set(posts().filter((p) => p !== post).map((p) => p.day));
+  $("panel").replaceChildren(
+    h("div", { class: "panel-top" }, h("h2", { tabindex: "-1" }, longDate(post.date)), h("div", {},
+      h("button", { class: "icon", type: "button", "aria-label": "Previous post", disabled: at === 0, onclick: () => openPost(list[at - 1].id, true) }, "←"),
+      h("button", { class: "icon", type: "button", "aria-label": "Next post", disabled: at === list.length - 1, onclick: () => openPost(list[at + 1].id, true) }, "→"),
+      h("button", { class: "icon", type: "button", "aria-label": "Close post", onclick: () => closePanel() }, "×"))),
+    h("div", { class: "poster", id: "poster" }, poster(post, `Poster: ${post.headline}`)),
+    h("div", { class: "panel-tools" }, h("button", { class: "link", type: "button", onclick: () => download(post) }, "Download poster"),
+      config.ai && h("button", { class: "link", type: "button", id: "ai-image", onclick: () => makeImage(post) }, images.has(post.id) ? "Use the poster instead" : "Make an AI image")),
+    renderChecks(post),
+    field("edit-theme", "Theme", post.theme, 2, (v) => { post.theme = v; }, 160),
+    field("edit-caption", "Caption", post.caption, 9, (v) => { post.caption = v; }, 2500),
+    h("div", { class: "panel-tools under" }, h("button", { class: "link", type: "button", id: "redraft", onclick: () => rewrite(post) }, "Write another version"), h("button", { class: "link", type: "button", onclick: () => copy(post) }, "Copy caption")),
+    field("edit-tags", "Hashtags", post.hashtags.map((t) => `#${t}`).join(" "), 0, (v) => { post.hashtags = v.split(/[\s,]+/).map((t) => t.replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean); }, 200),
+    field("edit-headline", "Words on the poster", post.headline, 0, (v) => { post.headline = v; }, 60),
+    h("div", { class: "field" }, h("label", { for: "edit-day" }, "Date"), h("select", { id: "edit-day", onchange: (e) => move(post, Number(e.target.value)) },
+      Array.from({ length: daysIn(year, month) }, (_, i) => i + 1).filter((d) => !taken.has(d)).map((d) => h("option", { value: String(d), selected: d === post.day }, longDate(iso(year, month, d)))))),
+    h("p", { class: "meta" }, post.goal && h("span", {}, `Goal: ${post.goal}`), h("span", {}, post.writer === "ai" ? "Written by AI" : "Written by the built-in writer")),
+    h("div", { class: "panel-actions" }, h("button", { class: "btn", type: "button", id: "approve", onclick: () => approve(post) })));
+  renderApprove(post);
+}
+
+function move(post, day) {
+  const { year, month } = parseMonth(state.campaign.month);
+  post.day = day; post.date = iso(year, month, day); post.approved = false;
+  post.findings = findings(post);
+  save(); openPost(post.id, false);
+  $("edit-day").focus({ preventScroll: true });
+  toast(`Moved to ${longDate(post.date)}.`);
+}
+async function rewrite(post) {
+  const button = $("redraft");
+  button.disabled = true; button.textContent = "Writing…";
+  try {
+    const { post: next, notice } = await api("/api/posts/redraft", { brief: state.brief, postId: post.id, variant: (post.variant ?? 0) + 1 });
+    const before = { ...post };
+    // Keep the date and design the person already has; take only the new words.
+    Object.assign(post, { theme: next.theme, caption: next.caption, headline: next.headline, hashtags: next.hashtags, scene: next.scene, writer: next.writer, variant: next.variant, approved: false });
+    post.findings = findings(post);
+    save();
+    if (selected === post.id) openPost(post.id, false); else renderCalendar();
+    toast(notice || "New version written.", () => { Object.assign(post, before); save(); if (selected === post.id) openPost(post.id, false); else renderCalendar(); });
+  } catch (e) { toast(e.message); } finally { const b = $("redraft"); if (b) { b.disabled = false; b.textContent = "Write another version"; } }
+}
+async function makeImage(post) {
+  if (images.delete(post.id)) return openPost(post.id, false);
+  const button = $("ai-image");
+  button.disabled = true; button.textContent = "Making the image…";
+  try { const { image } = await api("/api/images", { brief: state.brief, headline: post.headline, scene: post.scene }); images.set(post.id, image); if (selected === post.id) openPost(post.id, false); } catch (e) { toast(e.message); button.disabled = false; button.textContent = "Make an AI image"; }
+}
+
+const fullCaption = (p) => `${p.caption}\n\n${p.hashtags.map((t) => `#${t}`).join(" ")}`.trim();
+async function copy(post) {
+  try { await navigator.clipboard.writeText(fullCaption(post)); toast("Caption and hashtags copied."); } catch { $("edit-caption").select(); toast("Copying is blocked here. The caption is selected, so you can copy it yourself."); }
+}
+function saveFile(blob, name) {
+  const a = h("a", { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+const slug = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "campaign";
+async function download(post) {
+  try {
+    const { colors, brand } = state.campaign;
+    const img = new Image();
+    img.src = images.get(post.id) ?? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawPoster(post, colors, brand, { words: false }))}`;
+    await img.decode();
+    const canvas = h("canvas"); canvas.width = canvas.height = 1080;
+    const g = canvas.getContext("2d");
+    g.drawImage(img, 0, 0, 1080, 1080);
+    if (!images.has(post.id)) {
+      // The words are painted here because an SVG used as an image can't reach the page's fonts.
+      await document.fonts.load("800 100px Gabarito");
+      g.fillStyle = posterInk(post, colors);
+      for (const t of posterText(post, brand)) { g.font = `${t.weight} ${t.size}px Gabarito, sans-serif`; g.fillText(t.text, t.x, t.y); }
+    }
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+    saveFile(blob, `${slug(brand)}-${post.date}.png`);
+  } catch { toast("The poster couldn’t be saved in this browser."); }
+}
+function exportCsv() {
+  const rows = [["Date", "Status", "Theme", "Caption", "Hashtags", "Poster words", "Goal", "To check"], ...[...posts()].sort((a, b) => a.day - b.day).map((p) => [p.date, p.approved ? "Approved" : "Draft", p.theme, p.caption, p.hashtags.map((t) => `#${t}`).join(" "), p.headline, p.goal, p.approved ? "" : p.findings.map((f) => f.message).join(" ")])];
+  saveFile(new Blob(["\ufeff", rows.map((r) => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }), `${slug(state.campaign.brand)}-${state.campaign.month}.csv`);
+  const drafts = posts().filter((p) => !p.approved).length;
+  toast(drafts ? `Exported. ${plural(drafts, "post")} still marked as draft.` : "Exported.");
+}
+function restart() {
+  const before = state;
+  state = { brief: null, campaign: null, traceId: "", notice: "" };
+  try { localStorage.removeItem(STORE); } catch { /* nothing saved */ }
+  showBrief();
+  $("form").reset(); fileName = ""; brandTouched = false; $("file-status").textContent = "or drop it here"; updateReading();
+  toast("Cleared.", () => { state = before; save(); fillForm(state.brief); showCalendar(true); });
+}
+
+function loadTurnstile() {
+  window.onTurnstileReady = () => { turnstileId = window.turnstile.render("#turnstile", { sitekey: config.turnstileSiteKey }); };
+  document.head.append(h("script", { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady", async: true }));
+}
+
+function start() {
+  $("month").append(...upcomingMonths(new Date(), config.monthsAhead).map((m) => h("option", { value: m.value }, m.label)));
+  $("market").append(...Object.entries(MARKETS).map(([v, l]) => h("option", { value: v }, l)));
+  SAMPLES.forEach((s) => $("samples").append(h("button", { class: "link", type: "button", onclick: () => { fileName = ""; showErrors({}, null); fillForm(s); toast(`${s.brand} sample added.`); } }, `Try the ${s.label.toLowerCase()}`)));
+  $("form").addEventListener("submit", submit);
+  $("form").addEventListener("input", (e) => { if (e.target.id === "brand") brandTouched = Boolean(e.target.value.trim()); updateReading(); });
+  $("file").addEventListener("change", (e) => { loadFile(e.target.files[0]); e.target.value = ""; });
+  for (const t of ["dragover", "dragleave", "drop"]) $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.toggle("over", t === "dragover"); if (t === "drop") loadFile(e.dataTransfer.files[0]); });
+  $("edit-brief").addEventListener("click", () => { fillForm(state.brief); showBrief(); $("description").focus({ preventScroll: true }); });
+  $("export").addEventListener("click", exportCsv);
+  $("restart").addEventListener("click", restart);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("panel").hidden) closePanel(); });
+  wide.addEventListener("change", () => setSheet(!$("panel").hidden));
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved?.campaign?.posts?.length && parseMonth(saved.campaign.month)) { state = saved; fillForm(state.brief); showCalendar(false); }
+  } catch { try { localStorage.removeItem(STORE); } catch { /* storage unavailable */ } }
+  updateReading();
+  fetch("/api/config").then((r) => r.json()).then((c) => { config = { ...config, ...c }; $("version").textContent = `Version ${c.version}`; if (c.turnstileSiteKey) loadTurnstile(); if (selected) renderPanel(); }).catch(() => { /* defaults still work */ });
+}
+start();

@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `npx wrangler dev` (git-ignored). Never put production secrets here.
+# Make a local-only value with:  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+ENVIRONMENT=development
+VISITOR_HASH_KEY=replace-with-a-local-random-value
+GENERATION_MODE=built-in

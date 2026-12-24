@@ -1,0 +1,27 @@
+# Operations
+
+## Releases
+1. Update the version in `package.json`, CHANGELOG, VERSION-HISTORY (with Rollback), ROADMAP and TESTING.
+2. Commit and push to `campaign-crafter-main` in GitHub Desktop. Check CI: a red gate doesn't stop the deploy, so fix it or roll back.
+3. Cloudflare deploys. The smoke workflow waits for the new commit, then checks the live site.
+4. Tag `vX.Y.Z`.
+
+## Is it healthy?
+`GET /api/health` returns `ok`, `degraded` (database failing, or AI asked for but not ready) or `down` (HTTP 503: the agents can't produce the known 2 + 2 + 3 + 2 plan).
+
+## When something breaks
+| Sign | Likely cause | Do |
+|---|---|---|
+| `down` | A bad release | Roll back |
+| `database: failing` | D1 outage, or migrations not applied | Check Cloudflare status; run `npm run deploy` |
+| `ai: blocked` | Missing key or binding | See `aiMissing` in the health response |
+| Visitors see "a lot of requests" | Shared office IP, or a flood | Raise `API_REQUESTS_PER_VISITOR_PER_MINUTE`, or add a Cloudflare rule |
+| A visitor quotes a reference | | Look it up ([OBSERVABILITY](OBSERVABILITY.md)) |
+
+## Kill switches
+- **All AI:** set `GENERATION_MODE` to `built-in`. The site keeps working.
+- **One kind of AI:** set its `..._PER_DAY` to 0.
+- **Whole site:** disable the route in Cloudflare.
+
+## Yearly upkeep
+Add next year's movable festival dates to `public/js/shared/occasions.js`, from two published calendars, and record them in SOURCES. The form offers 12 months ahead, so it reaches February 2028 in February 2027: add the 2028 dates by the end of January 2027. Until then the form names the festivals it's missing.

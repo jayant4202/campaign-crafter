@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Crafter: a month of social posts from one brief</title>
+<meta name="description" content="Describe your brand and what you want this month. Campaign Crafter plans the calendar, writes each post, designs a poster and checks the lot before you review it.">
+<meta name="theme-color" content="#241a38">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34"><span>Campaign Crafter</span></a>
+</header>
+<main id="main" tabindex="-1">
+
+<section id="view-brief" aria-labelledby="brief-title">
+  <div class="intro">
+    <h1 id="brief-title">One brief. A month of posts.</h1>
+    <p>Tell us about the brand and what you want this month. You’ll get a calendar with a poster and caption for every post, ready to edit and approve.</p>
+    <p class="samples">No brief to hand? <span id="samples"></span></p>
+  </div>
+  <div class="brief-grid">
+    <form id="form" novalidate>
+      <p id="form-error" class="alert" role="alert" hidden></p>
+      <fieldset>
+        <legend>The brand</legend>
+        <div class="field">
+          <label for="description">Company description</label>
+          <p class="hint" id="description-hint">A few sentences is plenty. What do you do, and what do you sell?</p>
+          <textarea id="description" name="description" rows="5" maxlength="4000" aria-describedby="description-hint description-error"></textarea>
+          <p class="error" id="description-error"></p>
+          <div class="drop" id="drop"><label class="btn small" for="file">Upload a .txt file</label><input id="file" type="file" accept=".txt,text/plain"><span id="file-status" role="status">or drop it here</span></div>
+        </div>
+        <div class="field">
+          <label for="brand">Brand name</label>
+          <p class="hint" id="brand-hint">Filled in from the description. Change it if it’s wrong.</p>
+          <input id="brand" name="brand" type="text" maxlength="60" autocomplete="organization" aria-describedby="brand-hint brand-error">
+          <p class="error" id="brand-error"></p>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>The month’s job</legend>
+        <div class="field"><label for="goals">Company goals</label><textarea id="goals" name="goals" rows="3" maxlength="1000" placeholder="Increase brand awareness, improve customer engagement" aria-describedby="goals-error"></textarea><p class="error" id="goals-error"></p></div>
+        <div class="field"><label for="audience">Target audience</label><textarea id="audience" name="audience" rows="2" maxlength="1000" placeholder="Young professionals, students, local families" aria-describedby="audience-error"></textarea><p class="error" id="audience-error"></p></div>
+        <div class="field"><label for="outcomes">Desired outcomes</label><textarea id="outcomes" name="outcomes" rows="2" maxlength="1000" placeholder="Promote weekend classes and gift cards" aria-describedby="outcomes-error"></textarea><p class="error" id="outcomes-error"></p></div>
+      </fieldset>
+      <fieldset>
+        <legend>The calendar</legend>
+        <div class="field"><label for="cadence">How many posts?</label><p class="hint" id="cadence-hint">Say it your way, like “2 a week, then 3 in the last week” or “every Monday and Thursday”.</p><textarea id="cadence" name="cadence" rows="2" maxlength="300" aria-describedby="cadence-hint cadence-error"></textarea><p class="error" id="cadence-error"></p></div>
+        <div class="pair">
+          <div class="field"><label for="month">Month</label><select id="month" name="month" aria-describedby="month-error"></select><p class="error" id="month-error"></p></div>
+          <div class="field"><label for="market">Audience is mainly in</label><select id="market" name="market"></select></div>
+        </div>
+        <div class="field"><label for="palette">Colours <span class="optional">(optional)</span></label><input id="palette" name="palette" type="text" maxlength="200" placeholder="Royal blue and pink, or #2546c8" autocomplete="off"></div>
+      </fieldset>
+      <div id="turnstile"></div>
+      <button class="btn primary big" id="submit" type="submit">Create calendar</button>
+      <p class="hint">Your brief is used to create the calendar and isn’t stored on our server. It’s kept in this browser until you start over.</p>
+    </form>
+    <aside class="reading" aria-labelledby="reading-title">
+      <h2 id="reading-title">What we’ve understood</h2>
+      <div id="reading"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="view-calendar" aria-labelledby="calendar-title" hidden>
+  <div class="cal-head">
+    <div><h1 id="calendar-title" tabindex="-1"></h1><p id="calendar-summary"></p></div>
+    <div class="actions"><button class="btn" id="edit-brief" type="button">Edit brief</button><button class="btn" id="export" type="button">Export CSV</button><button class="btn quiet" id="restart" type="button">Start over</button></div>
+  </div>
+  <p id="notice" class="notice" hidden></p>
+  <div class="cal-grid">
+    <div>
+      <div id="calendar"></div>
+      <details class="how"><summary>How this calendar was made</summary><div id="how"></div></details>
+    </div>
+    <section id="panel" aria-label="Selected post" hidden></section>
+  </div>
+</section>
+<noscript><p class="notice">Campaign Crafter needs JavaScript to read your brief and draw the calendar.</p></noscript>
+</main>
+<footer><p>Built by <a href="https://jayantgoswami.com">Jayant Goswami</a>, based on <a href="https://jayantgoswami.com/case-studies/campaigncrafter">the original proof of concept</a>. <span id="version"></span></p></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

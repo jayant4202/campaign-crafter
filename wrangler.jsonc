@@ -1,0 +1,39 @@
+// Cloudflare Worker config for Campaign Crafter.
+// Hosting contract: portfolio docs/PROTOTYPES.md → https://campaign-crafter.apps.jayantgoswami.com
+// Secrets (never in this file): VISITOR_HASH_KEY, and TURNSTILE_SECRET only if AI is switched on. See docs/SETUP.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campaign-crafter",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Watches scripts/, not src/: the build writes into src/generated, and watching that would rebuild for ever.
+  "build": { "command": "node scripts/build.mjs", "watch_dir": "scripts" },
+  // The Worker runs first, so every response gets security headers and a trace id. Unknown paths are a 404.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "none" },
+  // Every request is logged and traced, and kept (docs/OBSERVABILITY.md).
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true }
+  },
+  // Production database, created 2026-12-24. The ID is not a secret. To use another, see docs/SETUP.md, First deployment.
+  "d1_databases": [{ "binding": "DB", "database_name": "campaign-crafter", "database_id": "7cabdd00-7c2d-4ae5-815f-7e9717e3f954", "migrations_dir": "migrations" }],
+  // Only needed for GENERATION_MODE=workers-ai. Left out so that this release can't call a model at all.
+  // "ai": { "binding": "AI" },
+  "triggers": { "crons": ["37 3 * * *"] }, // daily retention purge
+  "routes": [{ "pattern": "campaign-crafter.apps.jayantgoswami.com", "custom_domain": true }],
+  // Every setting is read and clamped in src/config.js and documented in docs/SETUP.md. These are the production values.
+  "vars": {
+    "ENVIRONMENT": "production",
+    "GENERATION_MODE": "built-in",
+    "MAX_POSTS_PER_MONTH": "31",
+    "OCCASION_SHARE_PERCENT": "50",
+    "API_REQUESTS_PER_VISITOR_PER_MINUTE": "40",
+    "LOG_RETENTION_DAYS": "30",
+    "REQUIRE_TURNSTILE": "true",
+    "TURNSTILE_SITE_KEY": "",
+    "WEB_ANALYTICS": "false"
+  }
+}

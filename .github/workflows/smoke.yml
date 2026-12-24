@@ -1,0 +1,44 @@
+# After every push to the default branch this waits until production reports the pushed commit at
+# /api/health, then runs scripts/smoke.sh. It also runs daily, so a silent failure is caught within a day.
+#
+# HTTP checks use the workers.dev address (the same Worker, outside the zone whose bot protection
+# challenges GitHub runners). Set repository variables SMOKE_BASE_URL / SITE_HOST to override.
+name: Production smoke test
+
+on:
+  push:
+    branches: [campaign-crafter-main]
+  schedule:
+    - cron: "53 3 * * *" # daily, 09:23 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke
+  cancel-in-progress: true
+
+env:
+  SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL || 'https://campaign-crafter.jayantg341.workers.dev' }}
+  SITE_HOST: ${{ vars.SITE_HOST || 'campaign-crafter.apps.jayantgoswami.com' }}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for Cloudflare to deploy this commit
+        if: github.event_name == 'push'
+        run: |
+          for i in $(seq 1 60); do
+            live=$(curl -sS --max-time 10 "$SMOKE_BASE_URL/api/health" | grep -oE '"commit":"[0-9a-f]+"' | cut -d'"' -f4 || true)
+            echo "attempt $i: production reports ${live:-nothing yet}"
+            [[ -n "$live" && "$GITHUB_SHA" == "$live"* ]] && exit 0
+            sleep 15
+          done
+          echo "::error title=Smoke test::Production didn't report ${GITHUB_SHA} within 15 minutes. Check Workers & Pages → campaign-crafter → Deployments in Cloudflare."
+          exit 1
+      - name: Run the live checks
+        run: bash scripts/smoke.sh "$SMOKE_BASE_URL"
