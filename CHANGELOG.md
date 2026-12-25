@@ -1,7 +1,11 @@
 # Changelog
 Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/VERSION-HISTORY.md).
 
-## [0.1.1] - Unreleased
+## [Unreleased]
+### Fixed
+- The smoke test could check an old copy of the site just after a deploy. It now waits for five matching answers in a row. Workflow only; the app is unchanged.
+
+## [0.1.1] - 2026-12-24
 ### Fixed
 - Calendar posters were blank in Safari on iPhone, iPad and Mac.
 - `/api/health` reported the branch name instead of the commit after a deploy started from the Cloudflare dashboard, so the smoke test could never pass.

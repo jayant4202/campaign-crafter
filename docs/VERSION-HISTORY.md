@@ -1,6 +1,6 @@
 # Version history
 
-## 0.1.1: Safari fix (not released yet)
+## 0.1.1: Safari fix (24 December 2026)
 **Why:** checking 0.1.0 on the live site in an iPhone profile showed a calendar with no posters.
 
 **For users:** posters appear in Safari. It had drawn each one 1080 px tall inside its small tile, so the visible part was empty.

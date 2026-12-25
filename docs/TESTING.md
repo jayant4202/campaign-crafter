@@ -35,7 +35,7 @@ Run `npm run test:unit`, `npm run test:e2e`, `npm run lighthouse`, `npm run smok
 | Browser, five profiles | 100 of 100 passed (20 × 5) |
 | Smoke script on Cloudflare's local runtime | 24 of 25. The failure is expected: that runtime has no `VISITOR_HASH_KEY` |
 
-Not run yet: CI on this version, and the live site with this version.
+After release: CI passed on `a5347e9`, and production reports that commit. The live smoke test passed 25 of 26; `VISITOR_HASH_KEY` isn't set (CC-10).
 
 ## Results: 0.1.0 on the live site, 24 December 2026
 | Check | Result |
