@@ -1,6 +1,6 @@
 // Draws a post's poster as SVG from a small specification: palette, motif, layout, headline.
 // All artwork is original and drawn in code. User text is escaped and only ever lands in <text>.
-import { escapeXml } from "./text.js";
+import { cut, escapeXml } from "./text.js";
 import { contrast, mix, readableOn } from "./palette.js";
 
 export const LAYOUTS = ["rays", "arcs", "bands", "tiles", "horizon"];
@@ -71,7 +71,7 @@ export function wrap(text, max, force = false) {
 /** Where the words go. Shared by the SVG and by the PNG download, which paints text on a canvas. */
 const WIDTH = 944; // 1080 less the margins
 export function posterText(post, brand) {
-  const headline = String(post.headline || brand).slice(0, 60);
+  const headline = cut(String(post.headline || brand), 60);
   const fits = (size) => { const rows = wrap(headline, WIDTH / size); return rows.length <= 3 && rows.every((r) => ems(r) <= WIDTH / size) ? { size, rows } : null; };
   const { size, rows } = fits(128) ?? fits(96) ?? fits(70) ?? { size: 58, rows: wrap(headline, WIDTH / 58, true).slice(0, 5) };
   const name = String(brand), brandSize = Math.min(40, Math.floor(WIDTH / ems(name)));

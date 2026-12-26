@@ -73,7 +73,8 @@ All are Worker variables, read and clamped in `src/config.js`.
 | MONTHS_AHEAD | 12 | 1–12 | Months offered |
 | OCCASION_SHARE_PERCENT | 50 | 0–100 | Most of a week that can be occasions |
 | MAX_BODY_BYTES | 32768 | 4096–131072 | Request size |
-| API_REQUESTS_PER_VISITOR_PER_MINUTE | 40 | 1–10000 | Rate limit |
+| API_REQUESTS_PER_VISITOR_PER_MINUTE | 40 | 1–10000 | Rate limit for POST requests, counted in the database |
+| API_BURST_PER_VISITOR_PER_MINUTE | 120 | 10–100000 | Flood guard for all API requests, counted in memory by each instance |
 | LOG_RETENTION_DAYS | 30 | 1–365 | Log lifetime |
 | ALLOWED_ORIGINS | empty | comma list | Extra sites allowed to call the API |
 | WEB_ANALYTICS | false | | Allows Cloudflare Web Analytics in the CSP |

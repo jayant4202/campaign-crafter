@@ -5,6 +5,22 @@ Latest results are first. Below them: [strategy](#strategy) and the [test catalo
 ## Results by release
 Newest first.
 
+### 0.2.0, 26 December 2026, before release
+| Check | Result |
+|---|---|
+| Unit, agent, API, regression and documentation | 71 of 71 passed |
+| Browser, five profiles, on Cloudflare's local runtime | 180 of 180 passed (36 × 5) |
+| The new tests run against 0.1.2 | All 14 unit tests and 9 of 14 browser tests fail there. The other five guard paths that held up |
+| Unstable-test check | Six tests, 5 repeats, 5 profiles: 149 of 150. One WebKit page load stalled (CC-15); alone, that test passed 30 of 30 |
+| Accessibility (axe, WCAG 2.2 AA) | 0 violations. The new editing screen isn't scanned in Firefox (CC-14) |
+| Lighthouse, mobile, 3 runs | 100 in every category; script 82.5 KB of a 90 KB budget |
+| Smoke script on the local Node server | 27 of 27 passed |
+| Known npm advisories | None in 394 packages |
+
+**Not run yet:** the live site (after the release), gitleaks and Semgrep (CI runs them on push), real phones and screen readers, a real AI model, Turnstile with real keys.
+
+**Found while fixing:** an early version of this release could overwrite a typed brand name (E2E-28 caught it, now also BRK-13), and went over the script budget. Both were fixed before release.
+
 ### 0.1.2, 26 December 2026, before release
 | Check | Result |
 |---|---|
@@ -13,7 +29,9 @@ Newest first.
 | Accessibility (axe, WCAG 2.2 AA) | 0 violations, now including Privacy and Licence |
 | Smoke script on the local Node server | 27 of 27 passed |
 
-**Not run yet:** the live site (after the release), Lighthouse, gitleaks and Semgrep (CI runs them on push), real phones and screen readers, a real AI model.
+After release: CI and the production smoke test passed on `0d66ca0`.
+
+**Not run:** real phones and screen readers, a real AI model.
 
 **Bug found and fixed:** returning to a half-written brief could blank the reading or lose a typed brand name (E2E-28).
 
@@ -81,6 +99,10 @@ Run `npm run test:unit`, `npm run test:e2e`, `npm run lighthouse`, `npm run smok
 | API-01 to API-09 | `tests/unit/api.test.mjs` | Health, tracing, privacy, validation, refusals, headers, rate limit |
 | API-10 to API-14 | same | AI caps, fail-closed, bot check, images |
 | API-15 to API-19 | same | Rewrites, fault messages, purge, masking, pseudonyms |
+| RG-01 to RG-03 | `tests/unit/regression.test.mjs` | 45 ways to ask for posts; contradictions questioned; posts on the days asked for |
+| RG-04 to RG-10 | same | Brand names, whole sentences, whole-word checks, no duplicate rewrites, emoji, festival dates, sector lines |
+| RG-11 to RG-14 | same | Body limit, flood guard, months that have begun, hostile requests |
+| BRK-01 to BRK-14 | `tests/e2e/break.spec.js` | Saved and damaged data, undo, files, server faults, impatient clicks, long names, two tabs, resizing, blocked storage, posters that can't load |
 | E2E-01 to E2E-13 | `tests/e2e/journey.spec.js` | Brief to approved post, upload, undo, move, reload, CSV, PNG, server fault, HTML injection, AI image button, real font widths |
 | E2E-20 to E2E-28 | `tests/e2e/quality.spec.js` | axe on 4 screens, keyboard, 320 to 1440 px, phone dialog, headers, no outside requests or cookies, posters visible, Privacy and Licence pages, brief kept after visiting Privacy |
 | DOC-01 to DOC-05 | `tests/unit/docs.test.mjs` | Links resolve, every document is indexed, records run newest first, versions agree, header and footer match on every page |

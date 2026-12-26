@@ -13,7 +13,8 @@ export function makeRepo(db) {
         .bind(key, Math.floor(Date.now() / 1000) + ttlSeconds).first();
       return row.used;
     },
-    ping: async () => db.prepare("SELECT COUNT(*) AS n FROM usage_counter").first(),
+    /** Touches one row at most: counting them all would use up the daily read allowance. */
+    ping: async () => db.prepare("SELECT counter_key FROM usage_counter LIMIT 1").first(),
     async prune(retentionDays) {
       const cutoff = new Date(Date.now() - retentionDays * 86400000).toISOString();
       await db.batch([

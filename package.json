@@ -1,6 +1,6 @@
 {
   "name": "campaign-crafter",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "Turns a short brand brief into a month of social posts, checked and ready for a person to review.",
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "npm run test:unit",
     "test:unit": "node scripts/build.mjs && node --test \"tests/unit/*.test.mjs\"",
     "dev": "wrangler dev",
-    "dev:e2e": "wrangler d1 migrations apply campaign-crafter --local --persist-to .wrangler/e2e && wrangler dev --port 8816 --persist-to .wrangler/e2e --var ENVIRONMENT:test --var API_REQUESTS_PER_VISITOR_PER_MINUTE:10000",
+    "dev:e2e": "wrangler d1 migrations apply campaign-crafter --local --persist-to .wrangler/e2e && wrangler dev --port 8816 --persist-to .wrangler/e2e --var ENVIRONMENT:test --var API_REQUESTS_PER_VISITOR_PER_MINUTE:10000 --var API_BURST_PER_VISITOR_PER_MINUTE:100000",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "audit": "npm audit --audit-level=critical",

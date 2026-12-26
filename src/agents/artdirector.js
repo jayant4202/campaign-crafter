@@ -6,7 +6,7 @@ import { OCCASIONS } from "../../public/js/shared/occasions.js";
 import { LAYOUTS } from "../../public/js/shared/art.js";
 
 const SUBJECTS = [
-  ["ball", /\b(cricket|football|soccer|tennis|sports?|team|league|stadium|athlet\w*|match)\b/i],
+  ["ball", /\b(cricket|football|soccer|tennis|sports?|league|stadium|athlet\w*)\b/i],
   ["cup", /\b(coffee|tea|caf[eé]|roast\w*|brew\w*|espresso|beans?)\b/i],
   ["plate", /\b(food|restaurant|kitchen|meals?|snacks?|bak\w+|recipes?|dining)\b/i],
   ["bike", /\b(bikes?|bicycles?|cycl\w+)\b/i],

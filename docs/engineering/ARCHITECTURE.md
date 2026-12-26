@@ -20,6 +20,7 @@ One Cloudflare Worker serves the page and the API. The app has no third-party ru
 |---|---|---|
 | Brief analyst | Reads goals, audiences, offers and post counts from plain text | `public/js/shared/brief.js`, `cadence.js` |
 | Planner | Maker: picks days and gives each post a job | `src/agents/planner.js` |
+| Sector lines | Extra captions for ten kinds of business, chosen from the words in the description | `src/agents/sectors.js` |
 | Copywriter | Maker: built-in patterns, or an AI model | `copywriter.js`, `aiwriter.js` |
 | Art director | Maker: picks artwork, layout and tone | `artdirector.js` |
 | Checker | Checks the plan, each draft and the final set. Plain code, so it can't be argued with | `public/js/shared/checker.js` |

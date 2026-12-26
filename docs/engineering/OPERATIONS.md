@@ -16,7 +16,7 @@
 | `database: failing` | D1 outage, or migrations not applied | Check Cloudflare status; run `npm run deploy` |
 | `visitorKey: missing` | The secret was never added, or was added as a build variable. Request limits are weaker without it | Add `VISITOR_HASH_KEY` under Settings → Variables and Secrets |
 | `ai: blocked` | Missing key or binding | See `aiMissing` in the health response |
-| Visitors see "a lot of requests" | Shared office IP, or a flood | Raise `API_REQUESTS_PER_VISITOR_PER_MINUTE`, or add a Cloudflare rule |
+| Visitors see "a lot of requests" | Shared office IP, or a flood | Raise `API_REQUESTS_PER_VISITOR_PER_MINUTE` (code `rate_limited`) or `API_BURST_PER_VISITOR_PER_MINUTE` (code `burst`, in Workers Logs only), or add a Cloudflare rule |
 | A visitor quotes a reference | | Look it up ([OBSERVABILITY](OBSERVABILITY.md)) |
 
 ## Kill switches
@@ -25,4 +25,4 @@
 - **Whole site:** disable the route in Cloudflare.
 
 ## Yearly upkeep
-Add next year's movable festival dates to `public/js/shared/occasions.js`, from two published calendars, and record them in [SOURCES](../../SOURCES.md). The form offers 12 months ahead, so it reaches February 2028 in February 2027: add the 2028 dates by the end of January 2027. Until then the form names the festivals it's missing.
+Add next year's movable festival dates to `public/js/shared/occasions.js`, from two published calendars, and record them in [SOURCES](../../SOURCES.md). The form offers 12 months ahead. Dates now run to the end of 2028, so add the 2029 dates by the end of January 2028. A missing year is reported on the form, not guessed.

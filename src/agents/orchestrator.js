@@ -14,6 +14,7 @@ import { writeWithAi } from "./aiwriter.js";
 import { direct } from "./artdirector.js";
 import { writePost } from "./copywriter.js";
 import { plan } from "./planner.js";
+import { sectorOf } from "./sectors.js";
 
 function recorder(log) {
   const steps = [];
@@ -34,18 +35,22 @@ function prepare(brief, cfg) {
   const month = parseMonth(brief.month);
   const cadence = parseCadence(brief.cadence, month, { maxPosts: cfg.maxPosts });
   if (!cadence.ok) throw new AppError(422, "invalid_brief", cadence.error, { fields: { cadence: cadence.error } });
-  return { month, cadence, profile: analyseBrief(brief) };
+  return { month, cadence, profile: { ...analyseBrief(brief), sector: sectorOf(brief) } };
 }
 const context = (profile, month) => ({ brand: profile.brand, corpus: profile.corpus, year: month.year });
 
-/** The built-in writer has several versions per angle; use the first that passes the hard rules. */
+/** Uses the first version that passes the hard rules. If a busy month has used them all, tries another kind of post. */
+const SPARE_ANGLES = ["question", "audience", "story", "behind", "value", "challenge", "tip"];
 function writeBuiltIn(slot, profile, ctx, others, from = 0) {
-  let post;
-  for (let v = from; v < from + 4; v++) {
-    post = writePost(slot, profile, v);
-    if (!needsRewrite(checkPost(post, ctx, others))) break;
+  let first;
+  for (const angle of slot.occasion ? [slot.angle] : [slot.angle, ...SPARE_ANGLES.filter((a) => a !== slot.angle)]) {
+    for (let v = from; v < from + 6; v++) {
+      const post = writePost({ ...slot, angle }, profile, v);
+      first ??= post;
+      if (!needsRewrite(checkPost(post, ctx, others))) return post;
+    }
   }
-  return post;
+  return first;
 }
 
 export async function runCampaign({ brief, cfg, ai = null, log = () => {} }) {
@@ -109,18 +114,19 @@ export async function runCampaign({ brief, cfg, ai = null, log = () => {} }) {
 }
 
 /** Writes another version of one post. The plan is recomputed, so the server never trusts a slot from the browser. */
-export async function redraft({ brief, postId, variant, cfg, ai = null, log = () => {} }) {
+export async function redraft({ brief, postId, variant, cfg, avoid = [], ai = null, log = () => {} }) {
   const { month, cadence, profile } = prepare(brief, cfg);
   const slots = plan(profile, cadence, month, cfg);
   const slot = slots.find((s) => s.id === postId);
   if (!slot) throw new AppError(404, "post_not_found", "That post isn’t part of this plan any more. Create the calendar again.");
   const ctx = context(profile, month);
+  const others = avoid.map((theme, i) => ({ id: `other-${i}`, theme, caption: `other-${i}` }));
   let post = null;
   if (ai) {
     const draft = (await writeWithAi(ai, { ...cfg, maxOutputTokens: Math.min(cfg.maxOutputTokens, 500) }, { brief, profile, slots: [slot] }).catch((e) => { log("warn", "ai_writer_failed", { reason: e.message }); return new Map(); })).get(postId);
-    if (draft) { post = { ...slot, ...draft, writer: "ai", variant }; if (needsRewrite(checkPost(post, ctx))) post = null; }
+    if (draft) { post = { ...slot, ...draft, writer: "ai", variant }; if (needsRewrite(checkPost(post, ctx, others))) post = null; }
   }
-  post ??= writeBuiltIn(slot, profile, ctx, [], variant);
+  post ??= writeBuiltIn(slot, profile, ctx, others, variant);
   return { ...post, findings: checkPost(post, ctx) };
 }
 export { prepare };

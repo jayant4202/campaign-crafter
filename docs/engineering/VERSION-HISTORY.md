@@ -2,6 +2,31 @@
 
 Newest first. Each entry keeps its own rollback plan.
 
+## 0.2.0: tested to destruction, and captions that know the trade (26 December 2026)
+**Why:** the owner asked for a round of trying to break the product. It found one way to lose work, one wrong festival date on the live site, and many smaller faults.
+
+**For users:** saved work is safe when a month begins, and anything replaced can be undone. Post counts are read in far more ways. Captions suit ten kinds of business. Festivals cover 2027 and 2028.
+
+**For operators:** one new setting, `API_BURST_PER_VISITOR_PER_MINUTE` (default 120), already in `wrangler.jsonc`. No new secrets and no database change. AI is still off.
+
+**For engineers:** new files are `src/agents/sectors.js` and `src/lib/burst.js`. `/api/posts/redraft` accepts an optional `avoid` list of themes. `art.js` is loaded on demand.
+
+**Quality:** see the top of [TESTING](TESTING.md).
+
+**Optimised**
+| Measure | 0.1.2 | 0.2.0 |
+|---|---|---|
+| Script on the first page, uncompressed | 86.3 KB | 82.5 KB |
+| First page in total | 164.2 KB | 160.5 KB |
+| Lighthouse, mobile, 3 runs | 100 in every category | 100 in every category |
+| Duplicate rewrites in a full month | 61 of 93 | 0 of 720 |
+| Rows read by a health check | The whole counter table | One at most |
+
+**Known issues:** CC-1, CC-3, CC-6, CC-8, CC-9, CC-11, CC-14 and CC-15 in [ISSUES](ISSUES.md).
+
+### Rollback
+Return to 0.1.2 in Cloudflare → campaign-crafter → **Deployments → Rollback**. Side effects: the faults above come back, including the lost calendar when its month begins and the wrong Makar Sankranti date. The new setting is ignored. The database and secret are untouched, and calendars saved by 0.2.0 still open. The portfolio needs no rollback.
+
 ## 0.1.2: privacy, licence and clearer documentation (26 December 2026)
 **Why:** the portfolio and Lending Atlas both link to privacy and licence pages; Campaign Crafter didn't. The documents were one flat list, hard to use for anyone who isn't an engineer.
 

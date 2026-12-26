@@ -9,6 +9,7 @@ import { parsePalette } from "../public/js/shared/palette.js";
 import { loadConfig, publicConfig } from "./config.js";
 import { makeRepo } from "./db/repo.js";
 import { reserve } from "./lib/budget.js";
+import { overBurst } from "./lib/burst.js";
 import { AppError, isSameOrigin, json, readJson, securityHeaders, withHeaders } from "./lib/http.js";
 import { verifyTurnstile, visitorHash } from "./lib/identity.js";
 import { log, requestFields, startTrace } from "./lib/trace.js";
@@ -21,10 +22,14 @@ const ROUTES = {
   "POST /api/images": createImage,
 };
 
-function requireBrief(raw, cfg) {
+/** `made` is for a calendar that already exists: its month may have started since. */
+function requireBrief(raw, cfg, { made = false } = {}) {
   const { brief, errors, ok } = validateBrief(raw);
-  if (brief.month && !upcomingMonths(new Date(), cfg.monthsAhead).some((m) => m.value === brief.month)) errors.month = "Choose a month from the list.";
-  if (!ok || errors.month) throw new AppError(422, "invalid_brief", "A few things are missing from the brief.", { fields: errors });
+  const now = new Date();
+  const months = upcomingMonths(now, cfg.monthsAhead).map((m) => m.value);
+  if (made) months.push(now.toISOString().slice(0, 7));
+  if (brief.month && !months.includes(brief.month)) errors.month = made ? "This calendar’s month is over, so its posts can’t be rewritten. You can still edit them." : "Choose a month from the list.";
+  if (!ok || errors.month) throw new AppError(422, "invalid_brief", made && errors.month ? errors.month : "Some parts of the brief need another look.", { fields: errors });
   return brief;
 }
 
@@ -53,17 +58,18 @@ async function createCampaign(ctx) {
 
 async function redraftPost(ctx) {
   const body = await readJson(ctx.request, ctx.cfg.maxBodyBytes);
-  const brief = requireBrief(body.brief, ctx.cfg);
+  const brief = requireBrief(body.brief, ctx.cfg, { made: true });
+  const avoid = (Array.isArray(body.avoid) ? body.avoid : []).slice(0, 31).map((x) => clean(x, 160)).filter(Boolean);
   const variant = Math.min(50, Math.max(1, Number.parseInt(body.variant, 10) || 1));
   const { ai, notice } = await allowAi(ctx, "rewrite", body);
-  return json({ post: await redraft({ brief, postId: clean(body.postId, 8), variant, cfg: ctx.cfg, ai, log: ctx.log }), notice });
+  return json({ post: await redraft({ brief, postId: clean(body.postId, 8), variant, avoid, cfg: ctx.cfg, ai, log: ctx.log }), notice });
 }
 
 async function createImage(ctx) {
   const { cfg, env, repo, visitor } = ctx;
   if (!cfg.ai.enabled) throw new AppError(404, "ai_off", "AI images are switched off.");
   const body = await readJson(ctx.request, cfg.maxBodyBytes);
-  const brief = requireBrief(body.brief, cfg);
+  const brief = requireBrief(body.brief, cfg, { made: true });
   const { profile } = prepare(brief, cfg);
   await reserve(repo, cfg, "image", visitor);
   const post = { headline: clean(body.headline, 80), scene: clean(body.scene, 240) };
@@ -92,6 +98,7 @@ const CANARY = () => ({ brand: "Canary Club", description: "Canary Club is a cri
 
 async function handleApi(ctx) {
   const { request, url, cfg, repo } = ctx;
+  if (overBurst(ctx.visitor, cfg.burstPerMinute)) throw new AppError(429, "burst", "That’s a lot of requests. Wait a minute, then try again.");
   const handler = ROUTES[`${request.method} ${url.pathname}`];
   if (!handler) {
     const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
@@ -133,7 +140,7 @@ export default {
     const fields = requestFields(request, url, trace);
     const ms = Date.now() - started;
     log(response.status >= 500 ? "error" : "info", "request", { ...fields, status: response.status, duration_ms: ms, error_code: code, version: cfg.version });
-    if (isApi && repo && code !== "not_found" && url.pathname !== "/api/health") {
+    if (isApi && repo && !["not_found", "burst"].includes(code) && url.pathname !== "/api/health") {
       ctx.later(() => repo.logRequest({ span_id: trace.spanId, trace_id: trace.traceId, ts: new Date(started).toISOString(), method: request.method, route: url.pathname, status: response.status, duration_ms: ms, visitor_hash: ctx.visitor, client: fields.client, country: fields.country, error_code: code, version: cfg.version }));
     }
     return response;

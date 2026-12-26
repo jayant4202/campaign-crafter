@@ -4,6 +4,7 @@
 import { hash, joinList, pick, toTag, upperFirst } from "../../public/js/shared/text.js";
 import { MONTHS } from "../../public/js/shared/dates.js";
 import { OCCASIONS } from "../../public/js/shared/occasions.js";
+import { SECTORS } from "./sectors.js";
 
 const A = {
   intro: [
@@ -37,7 +38,7 @@ const A = {
   ],
   tip: [
     (c) => ["Worth saving", `Before you choose: a tip from ${c.brand}`, `Not sure where to begin with ${c.offers}? Start with what you need, not what’s newest. Write down the one thing it has to do well, then ask us about that.`, "Save this for later, and send it to someone deciding."],
-    (c) => ["Start small", `Start small. ${c.brand}’s advice for beginners`, `Everyone starts somewhere. Pick one thing, give it a fair try and ask for help early. That’s our advice to ${c.audience}, and we try to follow it too.`, "What’s the best beginner’s tip you’ve been given?"],
+    (c) => ["Start small", `Start small. ${c.brand}’s advice for beginners`, `Everyone starts somewhere. Pick one thing, give it a fair try and ask for help early. That’s our advice to ${c.audience}, and we try to follow it too.`, "Which beginner’s tip helped you most?"],
   ],
   nudge: [
     (c) => ["Been meaning to?", `A gentle reminder about ${c.offer}`, `If ${c.offer} has been on your list for a while, consider this your nudge. We’re here to help you get started, and no question is too small.\n\nFrom all of us at ${c.brand}.`, "Take a look: [add link]"],
@@ -88,7 +89,12 @@ export function writePost(slot, profile, variant = 0) {
     const festive = x.weight === 3;
     return { ...base, headline: x.headline, theme: x.headline.includes(x.name) ? x.headline : `${x.name}: ${x.headline}`, caption: `${x.line}\n\n${pick(festive ? TIES : DAY_TIES, seed + slot.day + variant)(c)}\n\n${x.ask}`, hashtags: [x.tag, c.tag].filter(Boolean) };
   }
-  const [headline, theme, body, cta] = pick(A[slot.angle], seed + slot.round + variant)(c);
+  // Lines for the brand's sector come first, then the general ones. Each group starts at a different place per brand.
+  const turn = (list) => list.map((_, i) => pick(list, seed + i));
+  const own = SECTORS[profile.sector]?.[slot.angle] ?? [];
+  const lines = [...turn(own), ...turn(A[slot.angle])];
+  const at = (slot.round + variant) % lines.length;
+  const [headline, theme, body, cta] = lines[at](c);
   const topic = ["offer", "nudge", "tip"].includes(slot.angle) && profile.offers.length ? toTag(c.offer) : aud.length ? toTag(c.audience) : "";
-  return { ...base, headline, theme, caption: `${body}\n\n${cta}`, hashtags: [...new Set([c.tag, topic])].filter((t) => t && t.length <= 30) };
+  return { ...base, headline, theme, general: at < own.length && ["tip", "behind"].includes(slot.angle) ? slot.angle : null, caption: `${body}\n\n${cta}`, hashtags: [...new Set([c.tag, topic])].filter((t) => t && t.length <= 30) };
 }

@@ -3,11 +3,13 @@ import { expect, test } from "@playwright/test";
 import { create, openUnfinished, watch } from "./helpers.js";
 
 const axe = async (page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
-test("E2E-20 accessibility: brief, brief with errors, calendar and open post", async ({ page }) => {
+test("E2E-20 accessibility: brief, brief with errors, calendar, open post and editing", async ({ page, browserName }) => {
   await page.goto("/"); await expect(page.locator("#version")).not.toBeEmpty(); expect(await axe(page)).toEqual([]);
   await page.getByRole("button", { name: "Create calendar" }).click(); expect(await axe(page)).toEqual([]);
   await create(page); await openUnfinished(page); expect(await axe(page)).toEqual([]);
   await page.keyboard.press("Escape"); await page.getByText("How this calendar was made").click(); expect(await axe(page)).toEqual([]);
+  // The Firefox test build crashes (signal 11) when axe scans this screen: ISSUES, CC-14. The other four browsers check it.
+  await page.locator("#edit-brief").click(); await expect(page.locator("#back")).toBeVisible(); if (browserName !== "firefox") expect(await axe(page)).toEqual([]);
 });
 test("E2E-21 keyboard: open a post, close it, and land back on the same day", async ({ page }) => {
   await create(page); await page.keyboard.press("Escape");
@@ -58,7 +60,7 @@ test("E2E-27 Privacy and Licence open from the footer, are accessible and fit ev
     const response = await request.get(`/${name.toLowerCase()}`); expect(response.status()).toBe(200); expect(response.headers()["content-security-policy"]).toContain("script-src 'self';");
     for (const link of await page.locator("a[href^='/']").evaluateAll((a) => a.map((x) => x.getAttribute("href")))) expect((await request.get(link)).status(), link).toBe(200);
   }
-  expect(problems.filter((p) => !/debugger eval code|cross-origin isolated/.test(p)), "other than warnings the test tools cause").toEqual([]);
+  expect(problems).toEqual([]);
 });
 test("E2E-28 a half-written brief is still there after visiting Privacy", async ({ page }) => {
   await page.goto("/"); await page.locator("#description").fill("Harbour Books is a small bookshop by the sea."); await page.locator("#cadence").fill("3 posts a week"); await page.locator("#brand").fill("Harbour & Co");

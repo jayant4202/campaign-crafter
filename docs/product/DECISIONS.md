@@ -4,6 +4,9 @@ Newest first. Add new ones at the top.
 
 | Date | Decision | Why | Cost, or when to revisit |
 |---|---|---|---|
+| 26 Dec 2026 | Ask when a post count contradicts itself | A wrong guess gives a wrong calendar; a question takes seconds | One more step for unclear requests |
+| 26 Dec 2026 | Sector captions are fixed lines, labelled as general advice | Free, and they can't invent facts about a brand | New sectors are added by hand (`src/agents/sectors.js`) |
+| 26 Dec 2026 | Refuse floods in memory, before the database | Protects the free plan's daily database allowance | Each Cloudflare instance counts alone, so it's a ceiling, not an exact limit |
 | 26 Dec 2026 | Privacy and Licence are plain pages at `/privacy` and `/licence`, as on the portfolio | They can be linked to directly and work without JavaScript | The header and footer are repeated in three files; a test keeps them the same |
 | 24 Dec 2026 | Block the scripts Cloudflare adds to the page | Keeps the promise that no third-party script runs | Errors in the browser console, and no visitor statistics ([CC-9](../engineering/ISSUES.md)) |
 | 24 Dec 2026 | The built-in writer is the default; AI is off | Free, instant, and it can't invent facts | Captions are plainer. Revisit after the AI trial |

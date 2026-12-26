@@ -32,6 +32,7 @@ export function loadConfig(env = {}) {
     occasionShare: int(env.OCCASION_SHARE_PERCENT, 50, 0, 100) / 100,
     maxBodyBytes: int(env.MAX_BODY_BYTES, 32768, 4096, 131072),
     requestsPerMinute: int(env.API_REQUESTS_PER_VISITOR_PER_MINUTE, 40, 1, 10000),
+    burstPerMinute: int(env.API_BURST_PER_VISITOR_PER_MINUTE, 120, 10, 100000),
     logRetentionDays: int(env.LOG_RETENTION_DAYS, 30, 1, 365),
     allowedOrigins: String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
     requireTurnstile, turnstileSiteKey: env.TURNSTILE_SITE_KEY || "",

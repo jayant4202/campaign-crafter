@@ -7,7 +7,7 @@ import { parseMonth } from "./dates.js";
 export const MARKETS = { IN: "India", GB: "United Kingdom", GLOBAL: "Worldwide" };
 const LIMITS = { brand: 60, description: 4000, goals: 1000, audience: 1000, outcomes: 1000, cadence: 300, palette: 200 };
 
-const lines = (s) => String(s).split("\n").map((l) => l.replace(/^[\s*•\-–\d.)]+(?=\S)/, "").trim()).filter(Boolean);
+const lines = (s) => String(s).split("\n").map((l) => l.replace(/^\s*(?:[*•–-]+\s*|\d{1,2}[.)]\s+)+(?=\S)/, "").trim()).filter(Boolean);
 const splitList = (s) => s.split(/\s*(?:,|;|&|\band\b|\bor\b|\bplus\b)\s*/i).map((x) => x.trim()).filter(Boolean);
 const KINDS = [
   ["sales", /\b(sales?|sell|revenue|merch\w*|shop|bookings?|orders?|leads?|sign[- ]?ups?|subscri\w+|enrol\w*|registr\w+|conver\w+|purchase\w*|customers?)\b/i],
@@ -20,7 +20,7 @@ export function detectBrand(description, fileName = "") {
   const first = lines(description)[0] ?? "";
   const named = /^(?:brand|company|name|about)\s*:\s*(.{2,60}?)\.?$/i.exec(first);
   if (named) return named[1];
-  const m = /^(?:the\s+(?=[A-Z]))?((?:[\p{Lu}\d][\p{L}\p{N}'’&.\-]*)(?:\s+(?:&\s+)?[\p{Lu}\d][\p{L}\p{N}'’&.\-]*){0,4}?)(?:\s*\([^)]*\))?,?\s+(?:is|are|was|makes?|sells?|offers?|provides?|helps?|runs?|builds?|creates?|has|brings?|a|an|the)\b/u.exec(first);
+  const m = /^(?:the\s+(?=[A-Z]))?((?:[\p{Lu}\p{Lo}\d][\p{L}\p{M}\p{N}'’&.\-]*)(?:\s+(?:&\s+)?[\p{Lu}\p{Lo}\d][\p{L}\p{M}\p{N}'’&.\-]*){0,4}?)(?:\s*\([^)]*\))?,?\s+(?:is|are|was|makes?|sells?|offers?|provides?|helps?|runs?|builds?|creates?|has|brings?|a|an|the)\b/u.exec(first);
   if (m && !/^(we|our|it|they|this|i)$/i.test(m[1])) return m[1];
   if (first.length <= 40 && /^[\p{Lu}\d]/u.test(first) && !/[.!?]$/.test(first)) return first;
   return clean(fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "), LIMITS.brand);
@@ -63,10 +63,25 @@ function offersFrom(texts, corpus) {
   return [...new Map(out.map((x) => [x.toLowerCase(), x])).values()].slice(0, 4);
 }
 
+/** Splits prose into whole sentences. “Dr. Rao”, “J. Smith”, “Rs. 99” and “acme.com” don't end one. */
+export function sentencesIn(text) {
+  const out = [];
+  let start = 0;
+  const s = String(text).replace(/\s*\n\s*/g, " ").trim();
+  for (const m of s.matchAll(/[.!?]+["”’)]?(?=\s|$)/g)) {
+    const end = m.index + m[0].length, before = /(\S*)$/.exec(s.slice(Math.max(start, m.index - 20), m.index))[1];
+    if (m[0] === "." && end < s.length && /^(?:\(?(?:Dr|Mr|Mrs|Ms|Prof|St|Sr|Jr|Smt|Shri|Rs|No|vs|etc|approx|est|e\.g|i\.e|Pvt|Ltd|Co|Inc)|\p{Lu}(?:\.\p{Lu})*)$/iu.test(before) && !(/^(?:Ltd|Inc|Co|etc)$/i.test(before) && /^\s\p{Lu}/u.test(s.slice(end)))) continue;
+    out.push(s.slice(start, end).trim());
+    start = end;
+  }
+  const rest = s.slice(start).trim();
+  return rest ? [...out, `${rest}.`] : out;
+}
+
 export function analyseBrief(brief) {
   const corpus = [brief.description, brief.goals, brief.audience, brief.outcomes].join("\n");
   const brand = clean(brief.brand || detectBrand(brief.description, brief.fileName), LIMITS.brand);
-  const sentences = String(brief.description).replace(/\s*\n\s*/g, " ").match(/[^.!?]+[.!?]+/g)?.map((s) => s.trim()) ?? [];
+  const sentences = sentencesIn(brief.description);
   const about = sentences.find((s) => s.length >= 30 && s.length <= 220 && (!brand || s.includes(brand))) ?? null;
   const outcomes = goalsFrom(brief.outcomes);
   return {
@@ -80,8 +95,8 @@ export function analyseBrief(brief) {
 /** Normalises and validates what a visitor sent. Used on both sides; the server's answer is final. */
 export function validateBrief(raw) {
   const b = Object.fromEntries(Object.entries(LIMITS).map(([k, max]) => [k, clean(raw?.[k], max)]));
-  b.market = Object.hasOwn(MARKETS, raw?.market) ? raw.market : "GLOBAL";
-  b.month = parseMonth(raw?.month) ? raw.month : "";
+  b.market = typeof raw?.market === "string" && Object.hasOwn(MARKETS, raw.market) ? raw.market : "GLOBAL";
+  b.month = typeof raw?.month === "string" && parseMonth(raw.month) ? raw.month : "";
   const errors = {};
   if (b.description.length < 20) errors.description = "Add a sentence or two about the company.";
   if (!b.brand) errors.brand = "Add the brand name to use in posts.";

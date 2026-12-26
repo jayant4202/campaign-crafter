@@ -12,15 +12,16 @@
 
 The original project's case study reports 65% less creation time. That is a result of the original, not of this prototype.
 
-## Now: 0.1.2
-- Privacy and Licence pages, and documentation split by reader.
+## Now: 0.2.0
+- Saved work is safe, and anything replaced can be undone.
+- Captions for ten kinds of business, and festival dates to the end of 2028.
 - Try the live site from a real phone and a VPN (owner).
 - Decide who may use the posts people export (CC-11, owner).
 
-## Next: 0.2.0
-- **AI trial** on the free allowance: 3 briefs, read by a person, with token use measured (CC-1).
-- 2028 festival dates (CC-5).
-- Phrase packs for a few sectors, so built-in captions feel less general (CC-2).
+## Next: 0.3.0
+- **AI trial** on the free allowance: 3 briefs, read by a person, with token use measured (CC-1). Needs the owner's approval.
+- Merge the three waiting dependency updates, then rerun every test.
+- Read a sample of sector captions with someone from each trade.
 
 ## Later
 - Per-platform versions (Instagram, LinkedIn, X) with their own limits.
@@ -35,9 +36,9 @@ See [ISSUES](../engineering/ISSUES.md).
 ## Risks
 | Risk | Response |
 |---|---|
-| AI captions turn out no better than built-in ones | Keep AI off; invest in phrase packs |
+| AI captions turn out no better than built-in ones | Keep AI off; add more sector lines |
 | The free AI allowance is shared with other projects | Low caps, and automatic fallback |
-| A festival date is wrong | "Check date" label; two sources per date |
+| A festival date is wrong | "Check date" label; two sources per date, or marked as one |
 | Users publish without reading | Blanks block approval; claims are flagged |
 
 ## Not planned

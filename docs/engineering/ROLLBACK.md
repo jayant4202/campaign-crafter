@@ -29,4 +29,4 @@ npm run smoke
 Add the date, versions, cause and follow-up to [ISSUES](ISSUES.md) and to that version's entry in [VERSION-HISTORY](VERSION-HISTORY.md).
 
 ## Versions to return to
-0.1.2 can return to 0.1.1, and 0.1.1 to 0.1.0. There is no earlier version than 0.1.0. To withdraw it, disable the `campaign-crafter.apps.jayantgoswami.com` route.
+0.2.0 can return to 0.1.2, 0.1.2 to 0.1.1, and 0.1.1 to 0.1.0. There is no earlier version than 0.1.0. To withdraw it, disable the `campaign-crafter.apps.jayantgoswami.com` route.

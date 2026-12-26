@@ -33,8 +33,15 @@ export async function readJson(request, maxBytes) {
   if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) throw new AppError(415, "unsupported_media_type", "Send application/json.");
   const tooLarge = () => new AppError(413, "too_large", "That brief is too long. Shorten the description and try again.");
   if (Number(request.headers.get("content-length") || 0) > maxBytes) throw tooLarge();
-  const text = await request.text();
-  if (new TextEncoder().encode(text).length > maxBytes) throw tooLarge();
+  // Read in pieces and stop at the limit, so a huge body without a length header can't fill memory.
+  let text = "", size = 0;
+  const decoder = new TextDecoder();
+  for await (const chunk of request.body ?? []) {
+    size += chunk.byteLength;
+    if (size > maxBytes) throw tooLarge();
+    text += decoder.decode(chunk, { stream: true });
+  }
+  text += decoder.decode();
   try {
     const value = JSON.parse(text);
     if (value && typeof value === "object" && !Array.isArray(value)) return value;

@@ -22,11 +22,13 @@ There are no cookies, accounts or third-party requests. The full notice, and wha
 | AI invents facts or offers | Checker compares each claim with the brief and sends it to a person | UT-12, AG-10 |
 | Running up AI usage | Off by default; needs all prerequisites; bot check; per-visitor and site caps; **fails closed** | API-10 to API-14 |
 | Cross-site requests | Origin check; same-origin resource policy | API-06, E2E-24 |
-| Flooding | 40 POST requests per visitor per minute; 32 KB body limit | API-06, API-09 |
+| Flooding | 40 POST requests per visitor per minute, counted in the database. Before that, 120 requests of any kind per visitor per minute, counted in memory by each Cloudflare instance. Bodies are cut off at 32 KB while being read | API-06, API-09, RG-11, RG-12 |
+| Malformed input | Only text is accepted as text; lists, objects and deep nesting are refused | RG-08, RG-14 |
 | SQL injection | Bound parameters only, in one module | `src/db/repo.js` |
 | Spreadsheet formula injection in the CSV | Risky cells are prefixed | UT-19 |
 | Clickjacking, sniffing | `frame-ancestors 'none'`, `nosniff` on every response | API-07 |
 | Error details leaking | Plain message plus trace ID | API-16 |
+| Tampered build tools | CI actions pinned to commit IDs; the gitleaks download is checked against its SHA-256 | CI |
 | Secrets in the repo | gitleaks in the pre-commit hook and CI | CI |
 
 **Accepted for now:** the rate limiter lets requests through if the database is down, because the default writer costs nothing. AI doesn't: it stops.
