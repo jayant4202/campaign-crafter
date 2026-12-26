@@ -1,6 +1,20 @@
 # Changelog
 Newest first. Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/engineering/VERSION-HISTORY.md).
 
+## [0.2.1] - 2026-12-26
+Nothing changes for visitors.
+
+### Security
+- The local test server picks from a fixed list of files, so a request can never name a path on disk. It isn't part of the live site.
+
+### Fixed
+- The local test server stopped answering after a malformed address.
+- A unit test failed in CI only, on Node 24.
+- Browser tests failed in CI when WebKit stalled while loading a page from Cloudflare's local server.
+
+### Added
+- CI names each failed unit test on the run's summary page.
+
 ## [0.2.0] - 2026-12-26
 ### Added
 - Captions written for ten kinds of business, such as sport, coffee, food, fashion and travel. General tips are labelled as not coming from the brief.

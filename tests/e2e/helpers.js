@@ -1,3 +1,24 @@
+import { test as base } from "@playwright/test";
+
+// WebKit now and then never finishes loading a page from Cloudflare's local dev server (about 1 load in 400; none
+// from a plain Node server: ISSUES, CC-15). One stalled load is tried again and noted in the report; two in a row fail.
+const LOAD = 10_000;
+export const test = base.extend({
+  page: async ({ page, browserName }, use, info) => {
+    if (browserName === "webkit") for (const name of ["goto", "reload"]) {
+      const load = page[name].bind(page);
+      page[name] = async (...args) => {
+        try { return await load(...args, ...(args.length || name === "reload" ? [{ timeout: LOAD }] : [])); } catch (e) {
+          if (e.name !== "TimeoutError") throw e;
+          info.annotations.push({ type: "stalled load", description: `${name} ${args[0] ?? ""}` });
+          console.log(`Stalled load, trying again: ${info.title}`);
+          return load(...args);
+        }
+      };
+    }
+    await use(page);
+  },
+});
 import { expect } from "@playwright/test";
 export const sample = (page, name) => page.getByRole("button", { name: `Try the ${name}` }).click();
 export async function create(page, name = "cricket club") {

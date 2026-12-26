@@ -67,7 +67,10 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run test:unit
+      - name: Test, and name any failure on the run page
+        shell: bash
+        run: |
+          npm run test:unit 2>&1 | tee unit.log || { grep '^✖ ' unit.log | sort -u | sed 's/^/::error::/'; exit 1; }
 
   e2e:
     name: End-to-end, accessibility and security (Playwright, 5 browsers)

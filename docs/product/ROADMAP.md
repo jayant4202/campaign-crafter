@@ -12,7 +12,7 @@
 
 The original project's case study reports 65% less creation time. That is a result of the original, not of this prototype.
 
-## Now: 0.2.0
+## Now: 0.2.1
 - Saved work is safe, and anything replaced can be undone.
 - Captions for ten kinds of business, and festival dates to the end of 2028.
 - Try the live site from a real phone and a VPN (owner).
@@ -20,7 +20,8 @@ The original project's case study reports 65% less creation time. That is a resu
 
 ## Next: 0.3.0
 - **AI trial** on the free allowance: 3 briefs, read by a person, with token use measured (CC-1). Needs the owner's approval.
-- Merge the three waiting dependency updates, then rerun every test.
+- Theme picker (Dark, Light, System), as on the portfolio. New prototypes start with it; this one predates the rule.
+- The three waiting dependency updates, one at a time, each with green CI first.
 - Read a sample of sector captions with someone from each trade.
 
 ## Later

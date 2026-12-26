@@ -29,6 +29,7 @@ There are no cookies, accounts or third-party requests. The full notice, and wha
 | Clickjacking, sniffing | `frame-ancestors 'none'`, `nosniff` on every response | API-07 |
 | Error details leaking | Plain message plus trace ID | API-16 |
 | Tampered build tools | CI actions pinned to commit IDs; the gitleaks download is checked against its SHA-256 | CI |
+| Reading files through the local test server | Serves only files listed at start; never deployed | RG-15 |
 | Secrets in the repo | gitleaks in the pre-commit hook and CI | CI |
 
 **Accepted for now:** the rate limiter lets requests through if the database is down, because the default writer costs nothing. AI doesn't: it stops.

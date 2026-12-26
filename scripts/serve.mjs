@@ -3,30 +3,30 @@
 // `npx wrangler dev` runs the same code on Cloudflare's own runtime.
 import "./build.mjs";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join, normalize, sep } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { extname, join, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeD1 } from "../tests/helpers/d1.mjs";
 
 const { default: worker } = await import("../src/index.js");
 const root = fileURLToPath(new URL("../public", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
+// The files that may be served, listed before any request arrives. A request picks from this list and never
+// names a path on disk. Like Cloudflare, privacy.html is at /privacy.
+const files = new Map(readdirSync(root, { recursive: true }).filter((f) => statSync(join(root, f)).isFile()).map((f) => [`/${f.split(sep).join("/").replace(/(?:^index)?\.html$/, "")}`, join(root, f)]));
 export const ASSETS = {
   async fetch(request) {
-    try {
-      const path = normalize(decodeURIComponent(new URL(request.url).pathname));
-      // Like Cloudflare, serves privacy.html at /privacy.
-      const file = join(root, path === sep ? "index.html" : extname(path) ? path : `${path}.html`);
-      if (!file.startsWith(root + sep)) throw new Error("outside");
-      return new Response(await readFile(file), { headers: { "content-type": TYPES[extname(file)] || "application/octet-stream" } });
-    } catch { return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } }); }
+    const file = files.get(new URL(request.url).pathname);
+    if (!file) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
+    return new Response(readFileSync(file), { headers: { "content-type": TYPES[extname(file)] || "application/octet-stream" } });
   },
 };
 export function serve(port, vars = {}) {
   const env = { ENVIRONMENT: "development", ...process.env, ASSETS, DB: makeD1(), VISITOR_HASH_KEY: "local-development-only", ...vars };
   const server = createServer(async (req, res) => {
+    if (!URL.canParse(`http://${req.headers.host}${req.url}`)) return void res.writeHead(400).end();
     const chunks = [];
-    for await (const c of req) chunks.push(c);
+    try { for await (const c of req) chunks.push(c); } catch { return; } // the browser went away mid-request
     const request = new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers: Object.entries(req.headers).filter(([, v]) => typeof v === "string"), body: chunks.length ? Buffer.concat(chunks) : undefined });
     const response = await worker.fetch(request, env, { waitUntil: (p) => p });
     res.writeHead(response.status, Object.fromEntries(response.headers)).end(Buffer.from(await response.arrayBuffer()));

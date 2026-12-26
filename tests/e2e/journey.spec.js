@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
-import { create, openUnfinished, sample, watch } from "./helpers.js";
+import { expect } from "@playwright/test";
+import { create, openUnfinished, sample, watch, test } from "./helpers.js";
 
 test("E2E-01 brief to approved post, with a clean console", async ({ page }) => {
   const problems = watch(page);

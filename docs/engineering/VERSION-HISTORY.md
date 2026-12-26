@@ -2,6 +2,24 @@
 
 Newest first. Each entry keeps its own rollback plan.
 
+## 0.2.1: a green CI and a safer test server (26 December 2026)
+**Why:** 0.2.0 went live and works, but its CI run failed on two tests, and GitHub code scanning had an open alert.
+
+**For users:** nothing changes.
+
+**For operators:** no new settings, secrets or database changes.
+
+**For engineers:** import `test` from `tests/e2e/helpers.js`, not from Playwright. It retries one stalled WebKit load and notes it in the report. Local runs under GitHub Desktop's Node can differ from CI's Node 24; `node --no-json-stringify-fast-path` copies the difference that caught us out.
+
+**Quality:** see the top of [TESTING](TESTING.md).
+
+**Optimised:** the local server lists its files once instead of resolving a path on every request. The live site's code is the same size.
+
+**Known issues:** as in 0.2.0, with CC-16 still to be confirmed. See [ISSUES](ISSUES.md).
+
+### Rollback
+Return to 0.2.0 in Cloudflare → campaign-crafter → **Deployments → Rollback**. There are no side effects for visitors: only the version number changes. CI fails again if the commit is reverted. The portfolio needs no rollback.
+
 ## 0.2.0: tested to destruction, and captions that know the trade (26 December 2026)
 **Why:** the owner asked for a round of trying to break the product. It found one way to lose work, one wrong festival date on the live site, and many smaller faults.
 

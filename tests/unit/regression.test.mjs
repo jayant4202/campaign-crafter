@@ -1,4 +1,4 @@
-// Faults found by trying to break the app (0.2.0). Every test here fails on 0.1.2.
+// Faults found by trying to break the app. RG-01 to 14 fail on 0.1.2, and RG-15 on 0.2.0.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { redraft, runCampaign } from "../../src/agents/orchestrator.js";
@@ -92,7 +92,21 @@ test("RG-13 a calendar whose month has begun can be rewritten, but not created",
 }));
 test("RG-14 hostile and odd requests never cause a server error", quiet(async () => {
   const app = makeApp({ API_REQUESTS_PER_VISITOR_PER_MINUTE: "10000", API_BURST_PER_VISITOR_PER_MINUTE: "100000" });
-  const odd = [null, 1, "x", [], {}, [[]], { a: 1 }, true, "\u0000", "😀".repeat(500), "[".repeat(900), "${7*7}", "<script>alert(1)</script>", "'; DROP TABLE request_log;--", "__proto__", -1, 1e308, JSON.parse("[".repeat(9000) + "]".repeat(9000))];
+  const odd = [null, 1, "x", [], {}, [[]], { a: 1 }, true, "\u0000", "😀".repeat(500), "[".repeat(900), "${7*7}", "<script>alert(1)</script>", "'; DROP TABLE request_log;--", "__proto__", -1, 1e308];
+  // Sent as text: Node 24 can't write a list this deep, though a visitor can.
+  const deep = `${"[".repeat(9000)}${"]".repeat(9000)}`, withDeep = (body) => JSON.stringify(body).replace('"DEEP"', deep);
   for (const field of ["brand", "description", "goals", "audience", "outcomes", "cadence", "palette", "market", "month"]) for (const value of odd) { const r = await app.post("/api/campaigns", { brief: { ...brief(), [field]: value } }); assert.ok([200, 422].includes(r.status), `${field} → ${r.status}`); }
+  for (const field of ["brand", "description", "goals", "month"]) assert.equal((await app.post("/api/campaigns", withDeep({ brief: { ...brief(), [field]: "DEEP" } }))).status, 422, `${field}, deeply nested`);
+  assert.ok((await app.post("/api/posts/redraft", withDeep({ brief: brief(), postId: "DEEP" }))).status < 500);
   for (const value of odd) { for (const body of [value, { brief: value }, { brief: brief(), postId: value, variant: value, avoid: value }]) { const r = await app.post("/api/posts/redraft", body ?? {}); assert.ok(r.status < 500, `redraft → ${r.status}`); } }
 }));
+test("RG-15 the local server serves only its listed files, and survives a malformed address", async () => {
+  const { serve } = await import("../../scripts/serve.mjs"); const { request } = await import("node:http");
+  const server = await serve(0), { port } = server.address();
+  const get = (path, host = "localhost") => new Promise((ok, no) => request({ port, host: "127.0.0.1", path, timeout: 3000, headers: { host } }, (r) => { r.resume(); r.on("end", () => ok(r.statusCode)); }).on("error", no).on("timeout", function () { this.destroy(new Error(`no answer: ${path}`)); }).end());
+  try {
+    for (const path of ["/", "/privacy", "/licence", "/js/app.js", "/styles.css"]) assert.equal(await get(path), 200, path);
+    for (const path of ["/../package.json", "/%2e%2e/package.json", "/..%2fpackage.json", "/js/../../src/config.js", "/js", "/%00", "/%E0%A4%A"]) assert.equal(await get(path), 404, path);
+    assert.equal(await get("/", "["), 400); assert.equal(await get("/"), 200, "still running");
+  } finally { server.close(); server.closeAllConnections(); }
+});

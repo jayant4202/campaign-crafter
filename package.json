@@ -1,6 +1,6 @@
 {
   "name": "campaign-crafter",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Turns a short brand brief into a month of social posts, checked and ready for a person to review.",
   "type": "module",

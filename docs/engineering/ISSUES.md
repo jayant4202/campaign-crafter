@@ -12,13 +12,16 @@ Most severe first.
 | CC-9 | On the custom domain, Cloudflare injects a bot-detection script and its analytics beacon. The security policy blocks both, so the browser console shows errors | Low, not visible to visitors | Accepted. Allowing the beacon (`WEB_ANALYTICS`) would break the "no third-party requests" promise in SECURITY; the bot script can't be allowed without weakening the policy |
 | CC-11 | The licence allows personal evaluation only and doesn't say who may use the posts people export | Low while it's a demo | Owner to decide, then update LICENSE and `/licence` |
 | CC-14 | Playwright's Firefox build crashes (signal 11, inside Firefox's engine) when axe scans the brief page after a calendar has been made. It happens on 0.1.2 too. Other Firefox tests use that screen without trouble | Low: the scan is skipped in Firefox only | Try again after the Playwright update (Dependabot #1) |
-| CC-15 | A WebKit page load can stall on a busy machine and time out E2E-22. Seen twice, when several suites ran at once | Low: CI retries once | Watch in CI |
+| CC-15 | WebKit sometimes never finishes loading a page from Cloudflare's local dev server: about 1 load in 400. None in 1,300 loads from a plain Node server or 30 from the live site, so visitors aren't affected | Low: tests retry one stalled load and report it | Try again after the wrangler and Playwright updates |
+| CC-16 | GitHub code scanning alert 1. The alert page needs the owner's sign-in, so it was matched by reading the code: the local test server built a file path from the request address, the only such place. Fixed in 0.2.1 | Low: never deployed | Owner confirms the alert closes after the push. If it doesn't, it's about something else |
 
 ## Fixed
 Newest first.
 
 | Fixed | Found | Issue | Cause | Guarded by |
 |---|---|---|---|---|
+| 0.2.1, 26 Dec 2026 | 26 Dec 2026, CI | RG-14 failed in CI but passed locally | The test wrote out a list nested 9,000 deep, which Node 24 can't do and the newer engine on the build Mac can | RG-14 sends it as text |
+| 0.2.1, 26 Dec 2026 | 26 Dec 2026, code review | The local server never answered a malformed address | An unhandled error in the request handler | RG-15 |
 | 0.2.0, 26 Dec 2026 | 26 Dec 2026, code review | CC-12: a saved calendar was deleted once its month began | The month was no longer in the list, and the error handler cleared storage | BRK-01, BRK-02 |
 | 0.2.0, 26 Dec 2026 | 24 Dec 2026, code review | CC-4: Makar Sankranti was a day early (14 January, not 15) | Never checked against a calendar | RG-09 |
 | 0.2.0, 26 Dec 2026 | 26 Dec 2026, probing | CC-13: rewrites repeated other posts, and many post counts were misread | Rewrites didn't know about the other posts; the count reader knew too few phrasings | RG-01 to RG-03, RG-07, BRK-08 |
