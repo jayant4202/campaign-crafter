@@ -46,7 +46,7 @@ export function parseCadence(text, { year, month }, { maxPosts = 31 } = {}) {
     .replace(/\bonce\b/g, "1 times").replace(/\btwice\b/g, "2 times").replace(/\bthrice\b/g, "3 times")
     .replace(/\ba couple of\b/g, "2").replace(/\bhalf a dozen\b/g, "6")
     .replace(new RegExp(`\\b(${Object.keys(NUMBERS).join("|")})\\b`, "g"), (w) => NUMBERS[w])
-    .replace(/(\d+)\s+dozen\b/g, (_, n) => n * 12).replace(/\b(?:a )?dozen\b/g, "12")
+    .replace(/(?<!\d)(\d{1,3})\s+dozen\b/g, (_, n) => n * 12).replace(/\b(?:a )?dozen\b/g, "12")
     .replace(/(\d)\s*[x×](?=[\s/]|$)/g, "$1 times").replace(/\s*\/\s*(?=(?:week|wk|month|day)\b)/g, " per ").replace(/\bwk\b/g, "week")
     .replace(/(\d)\s+per\b/g, "$1 times per").replace(/\b(\d) days? (?=(?:a|per|each|every) week\b)/g, "$1 times ")
     .replace(/\b(?:(?:a|per|every|each)\s+)?fortnight(?:ly)?\b|\bevery (?:other|alternate|second) week\b/g, "every 2 weeks");

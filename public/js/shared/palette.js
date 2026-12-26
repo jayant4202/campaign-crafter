@@ -12,6 +12,8 @@ const pattern = new RegExp(`#(?:[0-9a-f]{6}|[0-9a-f]{3})\\b|\\b(?:${Object.keys(
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const toHex = (parts) => `#${parts.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+/** Always a real #rrggbb value: rebuilt from numbers, so no other text can pass through. */
+export const safeHex = (c) => toHex(rgb(String(c)).map((v) => (v >= 0 ? v : 0)));
 export const mix = (a, b, t) => toHex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t));
 export function luminance(hex) {
   const [r, g, b] = rgb(hex).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });

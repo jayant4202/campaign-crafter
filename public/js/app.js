@@ -28,10 +28,20 @@ function h(tag, props = {}, ...kids) {
   el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
   return el;
 }
-const svg = (source) => document.importNode(new DOMParser().parseFromString(source, "image/svg+xml").documentElement, true);
+/** Like h(), for SVG. */
+function s(tag, attributes, text = "") {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attributes)) el.setAttribute(k, v);
+  el.textContent = text;
+  return el;
+}
+/** For our own artwork only. Never pass it anything a person typed. */
+const artwork = (source) => document.importNode(new DOMParser().parseFromString(source, "image/svg+xml").documentElement, true);
 function poster(post, label = "") {
   if (images.has(post.id)) return h("img", { src: images.get(post.id), alt: label });
-  const el = svg(drawPoster(post, state.campaign.colors, state.campaign.brand));
+  const { brand, colors } = state.campaign, el = artwork(drawPoster(post, colors)), words = s("g", { fill: posterInk(post, colors), "font-family": "Gabarito, Figtree, sans-serif" });
+  words.append(...posterText(post, brand).map((t) => s("text", { x: t.x, y: t.y, "font-size": t.size, "font-weight": t.weight }, t.text)));
+  el.append(words);
   if (label) { el.setAttribute("role", "img"); el.setAttribute("aria-label", label); } else el.setAttribute("aria-hidden", "true");
   return el;
 }
@@ -114,7 +124,7 @@ function updateReading() {
     row("Brand", p.brand || "Add a description to begin."),
     row("Things to promote", p.offers.length ? joinList(p.offers) : "Nothing specific yet. Try “Promote gift cards and weekend classes” in desired outcomes."),
     row("Talking to", p.audiences.length ? joinList(p.audiences) : "Add your audience."),
-    row("Colours", palette.matched ? "" : "Our suggestion, unless you name some.", h("div", { class: "swatches" }, palette.colors.map((c) => svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 32" aria-hidden="true"><rect width="44" height="32" fill="${c}"/></svg>`)))),
+    row("Colours", palette.matched ? "" : "Our suggestion, unless you name some.", h("div", { class: "swatches" }, palette.colors.map((c) => { const box = s("svg", { viewBox: "0 0 44 32", "aria-hidden": "true" }); box.append(s("rect", { width: 44, height: 32, fill: c })); return box; }))),
     row(`Dates in ${MONTHS[month.month - 1]}`, dates.length ? h("ul", { class: "dates" }, dates.map((d) => h("li", {}, h("span", {}, `${d.day} ${MONTHS[month.month - 1].slice(0, 3)}`), d.evidence === "moves" ? `${d.name} (check date)` : d.name))) : "No major dates on our list.",
       skipped.length ? h("p", { class: "hint" }, `Not listed because ${month.year} dates aren’t confirmed: ${joinList(skipped)}.`) : null)));
 }
@@ -356,7 +366,7 @@ async function download(post) {
   try {
     const { colors, brand } = state.campaign;
     const img = new Image();
-    img.src = images.get(post.id) ?? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawPoster(post, colors, brand, { words: false }))}`;
+    img.src = images.get(post.id) ?? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawPoster(post, colors))}`;
     await img.decode();
     const canvas = h("canvas"); canvas.width = canvas.height = 1080;
     const g = canvas.getContext("2d");

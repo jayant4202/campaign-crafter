@@ -1,6 +1,21 @@
 # Changelog
 Newest first. Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/engineering/VERSION-HISTORY.md).
 
+## [0.2.2] - 2026-12-26
+Nothing looks different for visitors.
+
+### Security
+- Poster words and colour swatches are added to the page as elements. Nothing a person types is parsed as SVG any more.
+- Poster colours are rebuilt from numbers, so only a real colour can reach the artwork.
+- Reading a brief takes time in step with its length. Some patterns slowed down faster than the text grew.
+- The local test server and the tests make up a new key for each run instead of using a fixed one.
+
+### Fixed
+- A saved calendar with a damaged poster setting could break the page.
+
+### Removed
+- The SVG escaping helper, which nothing needs now.
+
 ## [0.2.1] - 2026-12-26
 Nothing changes for visitors.
 

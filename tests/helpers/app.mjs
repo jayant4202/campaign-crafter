@@ -10,9 +10,10 @@ export const brief = (over = {}) => ({
   outcomes: "* Boost merchandise sales: Promote team merchandise and academy places.", cadence: "I want 2 post per week for first two weeks and 3 post in next week and 2 post in last week",
   month: nextMonth(), market: "IN", palette: "Royal blue and pink", ...over,
 });
+const KEY = crypto.randomUUID(); // made up for each run
 export function makeApp(vars = {}) {
   const DB = "DB" in vars ? vars.DB : makeD1();
-  const env = { ENVIRONMENT: "test", VISITOR_HASH_KEY: "unit-test-only", ASSETS: { fetch: async () => new Response("<h1>page</h1>", { headers: { "content-type": "text/html" } }) }, ...vars, DB };
+  const env = { ENVIRONMENT: "test", VISITOR_HASH_KEY: KEY, ASSETS: { fetch: async () => new Response("<h1>page</h1>", { headers: { "content-type": "text/html" } }) }, ...vars, DB };
   const pending = [];
   const call = async (method, path, body, headers = {}) => {
     const init = { method, headers: { "cf-connecting-ip": "203.0.113.7", ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) };

@@ -3,6 +3,16 @@ import { test as base } from "@playwright/test";
 // WebKit now and then never finishes loading a page from Cloudflare's local dev server (about 1 load in 400; none
 // from a plain Node server: ISSUES, CC-15). One stalled load is tried again and noted in the report; two in a row fail.
 const LOAD = 10_000;
+/** Follows a footer link. If the browser never sets off, tries once more, as for a stalled load. */
+export async function follow(page, name) {
+  const link = page.getByRole("contentinfo").getByRole("link", { name }), there = new RegExp(`/${name.toLowerCase()}$`);
+  await link.click();
+  try { await page.waitForURL(there, { timeout: 5000 }); } catch {
+    base.info().annotations.push({ type: "stalled load", description: name });
+    console.log(`Stalled link, trying again: ${base.info().title}`);
+    await link.click(); await page.waitForURL(there);
+  }
+}
 export const test = base.extend({
   page: async ({ page, browserName }, use, info) => {
     if (browserName === "webkit") for (const name of ["goto", "reload"]) {

@@ -2,6 +2,7 @@
 // public/ and an in-memory SQLite database built from migrations/. Used for development and tests.
 // `npx wrangler dev` runs the same code on Cloudflare's own runtime.
 import "./build.mjs";
+import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, sep } from "node:path";
@@ -22,7 +23,7 @@ export const ASSETS = {
   },
 };
 export function serve(port, vars = {}) {
-  const env = { ENVIRONMENT: "development", ...process.env, ASSETS, DB: makeD1(), VISITOR_HASH_KEY: "local-development-only", ...vars };
+  const env = { ENVIRONMENT: "development", ...process.env, ASSETS, DB: makeD1(), VISITOR_HASH_KEY: randomUUID(), ...vars };
   const server = createServer(async (req, res) => {
     if (!URL.canParse(`http://${req.headers.host}${req.url}`)) return void res.writeHead(400).end();
     const chunks = [];

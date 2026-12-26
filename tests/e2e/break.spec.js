@@ -1,7 +1,7 @@
 // Tries to break the user flow. BRK-01 to 05, 07, 09 and 10 are faults 0.1.2 had; the rest guard paths that held up.
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
-import { create, openUnfinished, sample, watch, test } from "./helpers.js";
+import { create, follow, openUnfinished, sample, watch, test } from "./helpers.js";
 
 const summary = (page) => page.locator("#calendar-summary");
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -95,7 +95,7 @@ test("BRK-12 blocked storage: the whole journey still works", async ({ page }) =
 test("BRK-13 a typed brand name survives a slow server answer after coming back", async ({ page }) => {
   await page.route("**/api/config", async (r) => { await new Promise((ok) => setTimeout(ok, 150)); await r.continue(); });
   await page.goto("/"); await page.locator("#description").fill("Harbour Books is a small bookshop by the sea."); await page.locator("#brand").fill("Harbour & Co");
-  for (let i = 0; i < 3; i++) { await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click(); await expect(page).toHaveURL(/\/privacy$/); await page.goBack(); await expect(page.locator("#version")).not.toBeEmpty(); await page.waitForTimeout(200); await expect(page.locator("#brand")).toHaveValue("Harbour & Co"); }
+  for (let i = 0; i < 3; i++) { await follow(page, "Privacy"); await page.goBack(); await expect(page.locator("#version")).not.toBeEmpty(); await page.waitForTimeout(200); await expect(page.locator("#brand")).toHaveValue("Harbour & Co"); }
   await page.locator("#brand").fill(""); await page.locator("#description").fill("Quay Tea is a tea shop."); await expect(page.locator("#brand")).toHaveValue("Quay Tea");
 });
 test("BRK-14 posters that can’t load give a plain message and lose nothing", async ({ page }) => {

@@ -2,6 +2,24 @@
 
 Newest first. Each entry keeps its own rollback plan.
 
+## 0.2.2: nothing typed is parsed (26 December 2026)
+**Why:** GitHub code scanning has two open alerts.
+
+**For users:** nothing looks different.
+
+**For operators:** no new settings, secrets or database changes.
+
+**For engineers:** `drawPoster` returns artwork only and takes no words. The page adds the words from `posterText`. `artwork()` in `app.js` is the only place that parses SVG: never pass it anything a person typed.
+
+**Quality:** see the top of [TESTING](TESTING.md).
+
+**Optimised:** a hostile 4,000-character brief took up to 26 ms in a single pattern; those patterns now take under 2 ms. The escaping helper is gone.
+
+**Known issues:** as in 0.2.1. CC-16 is waiting for the owner's check. See [ISSUES](ISSUES.md).
+
+### Rollback
+Return to 0.2.1 in Cloudflare → campaign-crafter → **Deployments → Rollback**. Side effects: the weaknesses above come back. Saved calendars open in both versions. The portfolio needs no rollback.
+
 ## 0.2.1: a green CI and a safer test server (26 December 2026)
 **Why:** 0.2.0 went live and works, but its CI run failed on two tests, and GitHub code scanning had an open alert.
 

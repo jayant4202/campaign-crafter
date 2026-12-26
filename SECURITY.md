@@ -17,7 +17,7 @@ There are no cookies, accounts or third-party requests. The full notice, and wha
 ## Threat model
 | Threat | Defence | Test |
 |---|---|---|
-| Script injection through brief or AI text | Text is only inserted as text; poster SVG is escaped; CSP allows no inline script | UT-16, E2E-11 |
+| Script injection through brief or AI text | Text is only inserted as text; nothing typed is parsed as SVG; CSP allows no inline script | UT-16, E2E-11 |
 | Prompt injection in a brief | Brief is passed as data; output is checked by code, never trusted | AG-11, AG-12 |
 | AI invents facts or offers | Checker compares each claim with the brief and sends it to a person | UT-12, AG-10 |
 | Running up AI usage | Off by default; needs all prerequisites; bot check; per-visitor and site caps; **fails closed** | API-10 to API-14 |

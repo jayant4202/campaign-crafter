@@ -1,4 +1,4 @@
-// Faults found by trying to break the app. RG-01 to 14 fail on 0.1.2, and RG-15 on 0.2.0.
+// Faults found by trying to break the app. RG-01 to 14 fail on 0.1.2, RG-15 on 0.2.0, RG-16 on 0.2.1.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { redraft, runCampaign } from "../../src/agents/orchestrator.js";
@@ -109,4 +109,12 @@ test("RG-15 the local server serves only its listed files, and survives a malfor
     for (const path of ["/../package.json", "/%2e%2e/package.json", "/..%2fpackage.json", "/js/../../src/config.js", "/js", "/%00", "/%E0%A4%A"]) assert.equal(await get(path), 404, path);
     assert.equal(await get("/", "["), 400); assert.equal(await get("/"), 200, "still running");
   } finally { server.close(); server.closeAllConnections(); }
+});
+test("RG-16 reading a brief takes time in step with its length, whatever it holds", () => {
+  const work = (s) => { const t = performance.now(); analyseBrief({ brand: "", description: s, goals: s, audience: s, outcomes: `promote ${s}`, fileName: "" }); return performance.now() - t; };
+  const quickest = (s) => Math.min(...Array.from({ length: 5 }, () => work(s)));
+  for (const part of [".", "\t", "\n", "\n ", " ", "-", "- ", "1. ", "a ", ", ", "A ", "/"]) {
+    const small = quickest(part.repeat(20_000 / part.length)), big = quickest(part.repeat(80_000 / part.length)); // 4 times the text; quadratic work would take 16 times as long
+    assert.ok(big < 15 || big / small < 9, `${JSON.stringify(part)}: ${small.toFixed(1)} ms, then ${big.toFixed(1)} ms`);
+  }
 });

@@ -17,7 +17,6 @@ export const pick = (list, seed) => list[((seed % list.length) + list.length) % 
 export const upperFirst = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** "Aravalli Strikers" → "AravalliStrikers". Keeps vowel signs, so Hindi and other Indian scripts survive. */
 export const toTag = (s) => cut(String(s).normalize("NFC").replace(/[^\p{L}\p{M}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean).map(upperFirst).join(""), 40);
-export const escapeXml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const joinList = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** Quotes a CSV cell, and stops a spreadsheet from running text that starts like a formula. */

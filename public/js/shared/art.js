@@ -1,7 +1,7 @@
 // Draws a post's poster as SVG from a small specification: palette, motif, layout, headline.
 // All artwork is original and drawn in code. User text is escaped and only ever lands in <text>.
-import { cut, escapeXml } from "./text.js";
-import { contrast, mix, readableOn } from "./palette.js";
+import { cut } from "./text.js";
+import { contrast, mix, readableOn, safeHex } from "./palette.js";
 
 export const LAYOUTS = ["rays", "arcs", "bands", "tiles", "horizon"];
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f((i * 360) / n, i)).join("");
@@ -80,11 +80,11 @@ export function posterText(post, brand) {
 }
 export const posterInk = (post, colors) => readableOn([colors[0], colors[3], colors[2], colors[1]][(post.art?.tone ?? 0) % 4]);
 
-/** @returns {string} a complete 1080×1080 SVG document */
-export function drawPoster(post, colors, brand, { words = true } = {}) {
-  const [main, accent, dark, tint] = colors;
+/** The artwork only, as a 1080×1080 SVG document. It holds no text from the user: the page adds the words as elements. */
+export function drawPoster(post, colors) {
+  const [main, accent, dark, tint] = colors.map(safeHex);
   const art = post.art ?? { motif: "spark", layout: "rays", tone: 0, seed: 1 };
-  const bg = [main, tint, dark, accent][art.tone % 4];
+  const bg = [main, tint, dark, accent][(Number(art.tone) || 0) % 4];
   const ink = readableOn(bg);
   const byContrast = [main, accent, dark, tint, "#ffffff"].filter((c) => c !== bg).sort((a, b) => contrast(b, bg) - contrast(a, bg));
   // The motif takes the most vivid brand colour that still stands out; the second takes another.
@@ -93,6 +93,6 @@ export function drawPoster(post, colors, brand, { words = true } = {}) {
   const b = byContrast.find((c) => c !== a && contrast(c, a) >= 1.6) ?? byContrast[1];
   const soft = mix(bg, ink, 0.09);
 
-  const text = words ? posterText(post, brand).map((t) => `<text x="${t.x}" y="${t.y}" font-size="${t.size}" font-weight="${t.weight}">${escapeXml(t.text)}</text>`).join("") : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080"><rect width="1080" height="1080" fill="${bg}"/>${(BACKDROPS[art.layout] ?? BACKDROPS.rays)(soft, art.seed ?? 0)}<g transform="translate(760 370) rotate(${((art.seed ?? 0) % 17) - 8}) scale(1.22)">${(MOTIFS[art.motif] ?? MOTIFS.spark)(a, b, bg)}</g><g font-family="Gabarito, Figtree, sans-serif" fill="${ink}">${text}</g><path d="M72 996H1008" stroke="${ink}" stroke-width="7" stroke-dasharray="30 18" stroke-linecap="round"/></svg>`;
+  const seed = Number(art.seed) || 0, one = (set, name, spare) => (Object.hasOwn(set, name) ? set[name] : set[spare]);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080"><rect width="1080" height="1080" fill="${bg}"/>${one(BACKDROPS, art.layout, "rays")(soft, seed)}<g transform="translate(760 370) rotate(${(seed % 17) - 8}) scale(1.22)">${one(MOTIFS, art.motif, "spark")(a, b, bg)}</g><path d="M72 996H1008" stroke="${ink}" stroke-width="7" stroke-dasharray="30 18" stroke-linecap="round"/></svg>`;
 }

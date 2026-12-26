@@ -7,8 +7,10 @@ import { parseMonth } from "./dates.js";
 export const MARKETS = { IN: "India", GB: "United Kingdom", GLOBAL: "Worldwide" };
 const LIMITS = { brand: 60, description: 4000, goals: 1000, audience: 1000, outcomes: 1000, cadence: 300, palette: 200 };
 
-const lines = (s) => String(s).split("\n").map((l) => l.replace(/^\s*(?:[*•–-]+\s*|\d{1,2}[.)]\s+)+(?=\S)/, "").trim()).filter(Boolean);
-const splitList = (s) => s.split(/\s*(?:,|;|&|\band\b|\bor\b|\bplus\b)\s*/i).map((x) => x.trim()).filter(Boolean);
+const lines = (s) => String(s).split("\n").map((l) => l.trim().replace(/^(?:[*•–\s-]|\d{1,2}[.)]\s)+(?=\S)/, "")).filter(Boolean);
+// Runs of spaces are joined first, so the patterns below never retry them: the time taken grows evenly with the text.
+const oneLine = (s) => String(s).split(/\s+/).filter(Boolean).join(" ");
+const splitList = (s) => oneLine(s).split(/,|;|&|\band\b|\bor\b|\bplus\b/i).map((x) => x.trim()).filter(Boolean);
 const KINDS = [
   ["sales", /\b(sales?|sell|revenue|merch\w*|shop|bookings?|orders?|leads?|sign[- ]?ups?|subscri\w+|enrol\w*|registr\w+|conver\w+|purchase\w*|customers?)\b/i],
   ["engagement", /\b(engag\w+|communit\w+|followers?|fans?|loyal\w*|connect\w*|interact\w*|comments?|shares?|retention)\b/i],
@@ -54,7 +56,7 @@ function offersFrom(texts, corpus) {
   const out = [];
   for (const t of texts) for (const m of String(t).matchAll(OFFER)) {
     // Stop at a clause that describes the offer rather than naming it.
-    const list = m[1].split(/\s+(?:for|to|that|which|with|from|in|at|across|through|by|as)\s+/i)[0];
+    const list = oneLine(m[1]).split(/ (?:for|to|that|which|with|from|in|at|across|through|by|as) /i)[0];
     for (const part of splitList(list)) {
       const p = naturalCase(part.replace(/^(?:our|the|a|an|its|some|new|also)\s+/i, "").trim(), corpus);
       if (p.length > 2 && p.split(/\s+/).length <= 5 && !NOT_A_THING.test(p)) out.push(p);
@@ -67,9 +69,9 @@ function offersFrom(texts, corpus) {
 export function sentencesIn(text) {
   const out = [];
   let start = 0;
-  const s = String(text).replace(/\s*\n\s*/g, " ").trim();
-  for (const m of s.matchAll(/[.!?]+["”’)]?(?=\s|$)/g)) {
-    const end = m.index + m[0].length, before = /(\S*)$/.exec(s.slice(Math.max(start, m.index - 20), m.index))[1];
+  const s = oneLine(text);
+  for (const m of s.matchAll(/(?<![.!?])[.!?]+["”’)]?(?=\s|$)/g)) {
+    const end = m.index + m[0].length, before = s.slice(Math.max(start, m.index - 20), m.index).split(" ").at(-1);
     if (m[0] === "." && end < s.length && /^(?:\(?(?:Dr|Mr|Mrs|Ms|Prof|St|Sr|Jr|Smt|Shri|Rs|No|vs|etc|approx|est|e\.g|i\.e|Pvt|Ltd|Co|Inc)|\p{Lu}(?:\.\p{Lu})*)$/iu.test(before) && !(/^(?:Ltd|Inc|Co|etc)$/i.test(before) && /^\s\p{Lu}/u.test(s.slice(end)))) continue;
     out.push(s.slice(start, end).trim());
     start = end;

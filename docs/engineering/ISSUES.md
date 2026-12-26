@@ -13,7 +13,7 @@ Most severe first.
 | CC-11 | The licence allows personal evaluation only and doesn't say who may use the posts people export | Low while it's a demo | Owner to decide, then update LICENSE and `/licence` |
 | CC-14 | Playwright's Firefox build crashes (signal 11, inside Firefox's engine) when axe scans the brief page after a calendar has been made. It happens on 0.1.2 too. Other Firefox tests use that screen without trouble | Low: the scan is skipped in Firefox only | Try again after the Playwright update (Dependabot #1) |
 | CC-15 | WebKit sometimes never finishes loading a page from Cloudflare's local dev server: about 1 load in 400. None in 1,300 loads from a plain Node server or 30 from the live site, so visitors aren't affected | Low: tests retry one stalled load and report it | Try again after the wrangler and Playwright updates |
-| CC-16 | GitHub code scanning alert 1. The alert page needs the owner's sign-in, so it was matched by reading the code: the local test server built a file path from the request address, the only such place. Fixed in 0.2.1 | Low: never deployed | Owner confirms the alert closes after the push. If it doesn't, it's about something else |
+| CC-16 | GitHub code scanning alerts 1 and 2. The alert pages need the owner's sign-in, so they were matched by reading the code. 0.2.1 fixed the local server's file paths. 0.2.2 fixed user text reaching an SVG parser, slow patterns and fixed test keys | Low: none could be exploited | Owner confirms both close after the push. If one doesn't, its title and file name say what's left |
 
 ## Fixed
 Newest first.

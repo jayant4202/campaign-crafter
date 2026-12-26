@@ -5,6 +5,17 @@ Latest results are first. Below them: [strategy](#strategy) and the [test catalo
 ## Results by release
 Newest first.
 
+### 0.2.2, 26 December 2026, before release
+| Check | Result |
+|---|---|
+| Unit, agent, API, regression and documentation | 73 of 73 passed, also with Node 24's JSON behaviour |
+| Browser, five profiles, on Cloudflare's local runtime | 180 of 180 passed |
+| All 205 text patterns, each with thousands of hostile inputs | None hangs. Every pattern takes under 5 ms at 4,000 characters |
+| Smoke script on the local Node server | 27 of 27 passed |
+| Stalled links in WebKit | 2 in 726 on Cloudflare's local server, 0 in 816 on a plain Node server (CC-15) |
+
+**Not run yet:** CI and CodeQL on this version, real phones and screen readers, a real AI model.
+
 ### 0.2.1, 26 December 2026, before release
 | Check | Result |
 |---|---|
@@ -115,7 +126,7 @@ Run `npm run test:unit`, `npm run test:e2e`, `npm run lighthouse`, `npm run smok
 | API-15 to API-19 | same | Rewrites, fault messages, purge, masking, pseudonyms |
 | RG-01 to RG-03 | `tests/unit/regression.test.mjs` | 45 ways to ask for posts; contradictions questioned; posts on the days asked for |
 | RG-04 to RG-10 | same | Brand names, whole sentences, whole-word checks, no duplicate rewrites, emoji, festival dates, sector lines |
-| RG-11 to RG-15 | same | Body limit, flood guard, months that have begun, hostile requests, local server files |
+| RG-11 to RG-16 | same | Body limit, flood guard, months that have begun, hostile requests, local server files, reading time |
 | BRK-01 to BRK-14 | `tests/e2e/break.spec.js` | Saved and damaged data, undo, files, server faults, impatient clicks, long names, two tabs, resizing, blocked storage, posters that can't load |
 | E2E-01 to E2E-13 | `tests/e2e/journey.spec.js` | Brief to approved post, upload, undo, move, reload, CSV, PNG, server fault, HTML injection, AI image button, real font widths |
 | E2E-20 to E2E-28 | `tests/e2e/quality.spec.js` | axe on 4 screens, keyboard, 320 to 1440 px, phone dialog, headers, no outside requests or cookies, posters visible, Privacy and Licence pages, brief kept after visiting Privacy |

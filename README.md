@@ -6,7 +6,7 @@ This is a working prototype, rebuilt from the demo video of the original Campaig
 
 ![A month of posts for a sample cricket club, with one post open for review](docs/screens/calendar.png)
 
-- **Version:** 0.2.1 ([what changed](CHANGELOG.md))
+- **Version:** 0.2.2 ([what changed](CHANGELOG.md))
 - **Cost to run:** nothing. The default writer uses no AI model, and everything fits Cloudflare's free plan.
 
 ## What it does

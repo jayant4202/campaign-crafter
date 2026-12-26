@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { parseCadence } from "../../public/js/shared/cadence.js";
 import { daysIn, longDate, upcomingMonths, weekdayOf, weekOf, weekRange } from "../../public/js/shared/dates.js";
 import { easter, missingMoving, OCCASIONS, occasionsIn } from "../../public/js/shared/occasions.js";
-import { contrast, parsePalette, readableOn } from "../../public/js/shared/palette.js";
+import { contrast, parsePalette, readableOn, safeHex } from "../../public/js/shared/palette.js";
 import { analyseBrief, detectBrand, validateBrief } from "../../public/js/shared/brief.js";
 import { checkPlan, checkPost } from "../../public/js/shared/checker.js";
 import { drawPoster, LAYOUTS, MOTIFS, posterInk, posterText, wrap } from "../../public/js/shared/art.js";
-import { csvCell, escapeXml, joinList, ordinal } from "../../public/js/shared/text.js";
+import { csvCell, joinList, ordinal } from "../../public/js/shared/text.js";
 import { SAMPLES } from "../../public/js/samples.js";
 import { brief } from "../helpers/app.mjs";
 
@@ -96,13 +96,14 @@ test("UT-15 plan checker catches a wrong count, a wrong week, a clash and an imp
   assert.ok(checkPlan([{ day: 1, week: 0 }, { day: 1, week: 0 }], cadence, 30).some((i) => /share a day/.test(i)));
   assert.ok(checkPlan([{ day: 1, week: 0 }, { day: 32, week: 1 }], cadence, 31).some((i) => /outside/.test(i)));
 });
-test("UT-16 posters: escaped text, no scripts, readable, every motif and layout", () => {
+test("UT-16 posters: no user text or odd values in the artwork, readable, every motif and layout", () => {
   const { colors } = parsePalette("navy and gold");
   for (const motif of Object.keys(MOTIFS)) for (const layout of LAYOUTS) {
     const p = { headline: `<script>alert("x")</script> & co`, art: { motif, layout, tone: 1, seed: 7 } };
-    const s = drawPoster(p, colors, `A&B "<i>"`);
-    assert.ok(!/<script|<i>|NaN|undefined/.test(s), `${motif}/${layout}`); assert.ok(s.includes("&lt;script&gt;"));
+    assert.ok(!/<text|alert|NaN|undefined/.test(drawPoster(p, colors)), `${motif}/${layout}`);
   }
+  const bad = '"/><script>alert(1)</script>', odd = drawPoster({ headline: bad, art: { motif: "constructor", layout: bad, tone: bad, seed: bad } }, [bad, "#0f5f6b", "#111111", "#eeeeee"]);
+  assert.ok(!/script|alert|NaN|undefined/.test(odd), odd.slice(0, 200)); assert.equal(safeHex("#ABCDEF"), "#abcdef"); for (const c of [bad, null, "", "#-1-1-1", "red"]) assert.match(safeHex(c), /^#[0-9a-f]{6}$/);
   for (let tone = 0; tone < 4; tone++) assert.match(posterInk({ art: { tone } }, colors), /^#/);
 });
 test("UT-17 poster words always land inside the poster (real font widths are checked in E2E-13)", () => {
@@ -111,7 +112,6 @@ test("UT-17 poster words always land inside the poster (real font widths are che
   assert.deepEqual(wrap("aaa bbb ccc", 4.2), ["aaa bbb", "ccc"]);
 });
 test("UT-18 text helpers", () => {
-  assert.equal(escapeXml(`<a href="x">&'`), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;".replace("&#39;", escapeXml("'")));
   assert.equal(joinList(["a", "b", "c"]), "a, b and c");
   assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 30, 31].map(ordinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "30th", "31st"]);
 });

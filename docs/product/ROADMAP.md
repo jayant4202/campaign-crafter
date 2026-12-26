@@ -12,7 +12,7 @@
 
 The original project's case study reports 65% less creation time. That is a result of the original, not of this prototype.
 
-## Now: 0.2.1
+## Now: 0.2.2
 - Saved work is safe, and anything replaced can be undone.
 - Captions for ten kinds of business, and festival dates to the end of 2028.
 - Try the live site from a real phone and a VPN (owner).
