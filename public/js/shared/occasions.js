@@ -1,6 +1,6 @@
 // Dates worth a post, by market. Evidence is part of the data:
 //   fixed   same calendar date every year, or computed by rule (e.g. second Sunday of May)
-//   moves   lunar or regional date, listed per year from published calendars (docs/SOURCES.md);
+//   moves   lunar or regional date, listed per year from published calendars (SOURCES.md);
 //           the interface always asks for a check, because calendars can differ by a day.
 // Years without a published entry are left out rather than guessed.
 import { daysIn, weekdayOf } from "./dates.js";

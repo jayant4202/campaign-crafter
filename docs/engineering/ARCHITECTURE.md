@@ -27,17 +27,13 @@ One Cloudflare Worker serves the page and the API. The app has no third-party ru
 
 A maker never approves its own work. In AI mode a rejected draft goes back once with reasons, then the built-in writer replaces it. If the model fails, the visitor still gets a full calendar.
 
-## Decisions
-| Decision | Why |
-|---|---|
-| Rules shared by browser and server (`public/js/shared`) | The live reading, the server and the re-check after an edit can't disagree |
-| Server recomputes the plan for a rewrite | It never trusts a post sent by the browser |
-| Posters drawn in code | Correct spelling, exact brand colours, no image cost |
-| Briefs stay in the browser | Nothing sensitive to protect on the server |
-| Movable festivals listed per year, never calculated | A missing year is reported, not guessed |
+Why it works this way: [DECISIONS](../product/DECISIONS.md).
 
 ## Limits and scale
 Workers scale by themselves. D1 is the shared part: about three writes per calendar. The free plan's daily D1 and Worker request limits are the ceiling; if D1 is unavailable the built-in writer still works. Adding a store later means a new migration, not a change to existing tables.
+
+## Pages
+`/` is the app. `/privacy` and `/licence` are plain HTML with no script. All are files in `public/`, served through the Worker so they carry the same security headers and trace ID.
 
 ## API
 | Route | Does |

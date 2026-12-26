@@ -16,7 +16,9 @@ input,textarea,select,button{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:10px;width:fit-content;color:#fff;text-decoration:none;font-weight:700;font-size:1.3rem;padding:12px clamp(16px,4vw,48px)}
 .top :focus-visible{outline-color:#fff}
 main{max-width:1360px;margin:0 auto;padding:clamp(24px,4vw,52px) clamp(16px,4vw,48px) 64px}
-footer{border-top:1px solid var(--line);padding:22px clamp(16px,4vw,48px);color:var(--soft);font-size:.92rem}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 28px;border-top:1px solid var(--line);padding:22px clamp(16px,4vw,48px);color:var(--soft);font-size:.92rem}
+footer nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}footer nav a{padding:10px 0}
+.prose>*{max-width:44rem}.prose h2{font-size:1.35rem;margin:30px 0 8px}.prose p+p{margin-top:12px}.prose .lede{margin-top:12px;font-size:1.15rem;color:var(--soft)}.prose>p:last-child{margin-top:34px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border:1.5px solid var(--field);border-radius:10px;background:#fff;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
 .btn:hover{border-color:var(--ink)}

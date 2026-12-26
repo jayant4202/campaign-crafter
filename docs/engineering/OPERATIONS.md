@@ -1,7 +1,7 @@
 # Operations
 
 ## Releases
-1. Update the version in `package.json`, CHANGELOG, VERSION-HISTORY (with Rollback), ROADMAP and TESTING.
+1. Update the version in `package.json`, then add an entry **at the top** of CHANGELOG, VERSION-HISTORY (with Rollback) and the results in TESTING. Update ROADMAP and ISSUES. If what we collect changes, update PRIVACY and `/privacy`.
 2. Commit and push to `campaign-crafter-main` in GitHub Desktop. Check CI: a red gate doesn't stop the deploy, so fix it or roll back.
 3. Cloudflare deploys. The smoke workflow waits for the new commit, then checks the live site.
 4. Tag `vX.Y.Z`.
@@ -25,4 +25,4 @@
 - **Whole site:** disable the route in Cloudflare.
 
 ## Yearly upkeep
-Add next year's movable festival dates to `public/js/shared/occasions.js`, from two published calendars, and record them in SOURCES. The form offers 12 months ahead, so it reaches February 2028 in February 2027: add the 2028 dates by the end of January 2027. Until then the form names the festivals it's missing.
+Add next year's movable festival dates to `public/js/shared/occasions.js`, from two published calendars, and record them in [SOURCES](../../SOURCES.md). The form offers 12 months ahead, so it reaches February 2028 in February 2027: add the 2028 dates by the end of January 2027. Until then the form names the festivals it's missing.

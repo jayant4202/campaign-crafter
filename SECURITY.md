@@ -1,4 +1,4 @@
-# Security and privacy
+# Security
 
 ## Report a problem
 Contact Jayant Goswami through https://jayantgoswami.com. Please don't open a public issue for a vulnerability.
@@ -10,7 +10,7 @@ Contact Jayant Goswami through https://jayantgoswami.com. Please don't open a pu
 | IP address | Never stored. Turned into a keyed hash that changes daily, used for rate limits |
 | Request log | Route, status, timing, country, browser class and the daily hash. Deleted after 30 days |
 
-There are no cookies, accounts or third-party requests. If AI is switched on, the brief is also sent to Cloudflare Workers AI, and Turnstile loads from Cloudflare; update this page and the note under the form first.
+There are no cookies, accounts or third-party requests. The full notice, and what must change before AI is switched on, is in [PRIVACY](PRIVACY.md).
 
 **Encryption:** no personal data is stored, so there is nothing to encrypt at rest beyond Cloudflare's own disk encryption. If a later version stores briefs or accounts, add the keyring layer used in the portfolio (`lib/edge/pii.js`) in the same release. Log lines pass through a masking filter as a last defence.
 
@@ -43,4 +43,4 @@ Workers AI isn't bound in this release, so it can't be called. If it is switched
 These are calculations from published prices, not measurements. The allowance is shared by the whole Cloudflare account, so other Workers AI projects reduce it. On the free plan, calls fail once it's used and nothing is billed. **Stay on the free plan**; on a paid plan the same overrun would be charged.
 
 ## Secrets
-Only `VISITOR_HASH_KEY`, plus `TURNSTILE_SECRET` if AI is on. Both live in Cloudflare's secret store. See [SETUP](docs/SETUP.md).
+Only `VISITOR_HASH_KEY`, plus `TURNSTILE_SECRET` if AI is on. Both live in Cloudflare's secret store. See [SETUP](docs/engineering/SETUP.md).

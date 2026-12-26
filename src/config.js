@@ -1,5 +1,5 @@
 // One source of configuration. Every value comes from a Worker variable (wrangler.jsonc or the
-// dashboard), is clamped to a safe range, and is documented in docs/SETUP.md.
+// dashboard), is clamped to a safe range, and is documented in docs/engineering/SETUP.md.
 import { BUILD } from "./generated/build.js";
 
 const int = (v, fallback, min, max) => { const n = Number.parseInt(v, 10); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback; };

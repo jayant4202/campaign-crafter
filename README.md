@@ -6,7 +6,7 @@ This is a working prototype, rebuilt from the demo video of the original Campaig
 
 ![A month of posts for a sample cricket club, with one post open for review](docs/screens/calendar.png)
 
-- **Version:** 0.1.1
+- **Version:** 0.1.2 ([what changed](CHANGELOG.md))
 - **Cost to run:** nothing. The default writer uses no AI model, and everything fits Cloudflare's free plan.
 
 ## What it does
@@ -25,19 +25,18 @@ You need Node 22.5 or later. There is nothing to install for the app itself.
 npm start
 ```
 
-Open http://localhost:8815. For tests and deployment, see [SETUP](docs/SETUP.md).
+Open http://localhost:8815. For tests and deployment, see [SETUP](docs/engineering/SETUP.md).
 
 ## Good to know
 - The **built-in writer** reuses the brief's own words with prepared sentence patterns. It is dependable but not inventive.
 - **AI writing and images** (Cloudflare Workers AI) are built and tested with a stand-in model only. They are off, and have never run against a real model.
 
-## Docs
-| You need | Read |
+## Documentation
+| You are | Start with |
 |---|---|
-| What the original video shows and what we changed | [PRODUCT](docs/PRODUCT.md) |
-| How it works | [ARCHITECTURE](docs/ARCHITECTURE.md), [DATA-DICTIONARY](docs/DATA-DICTIONARY.md) |
-| Run, configure and deploy it | [SETUP](docs/SETUP.md), [OPERATIONS](docs/OPERATIONS.md), [OBSERVABILITY](docs/OBSERVABILITY.md) |
-| Undo a release | [ROLLBACK](docs/ROLLBACK.md) |
-| Evidence that it works | [TESTING](docs/TESTING.md), [ISSUES](docs/ISSUES.md) |
-| What's next and what changed | [ROADMAP](docs/ROADMAP.md), [VERSION-HISTORY](docs/VERSION-HISTORY.md), [CHANGELOG](CHANGELOG.md) |
-| Security, privacy, licences | [SECURITY](SECURITY.md), [SOURCES](docs/SOURCES.md), [LICENSE](LICENSE) |
+| In product, marketing or design | [Product docs](docs/product/README.md): overview, roadmap, decisions |
+| An engineer, reviewer or operator | [Engineering docs](docs/engineering/README.md): architecture, setup, operations, testing, issues, releases |
+| Not sure | [Documentation home](docs/README.md) |
+
+## Licence and privacy
+Proprietary software, © 2026 Jayant Goswami, all rights reserved. You may view the code and try the demo; anything else needs written permission. See [LICENSE](LICENSE), [PRIVACY](PRIVACY.md), [SECURITY](SECURITY.md) and [SOURCES](SOURCES.md).

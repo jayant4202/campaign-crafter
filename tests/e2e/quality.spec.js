@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { create, openUnfinished } from "./helpers.js";
+import { create, openUnfinished, watch } from "./helpers.js";
 
 const axe = async (page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 test("E2E-20 accessibility: brief, brief with errors, calendar and open post", async ({ page }) => {
@@ -46,4 +46,24 @@ test("E2E-26 every poster fills its tile, so it can be seen", async ({ page }) =
   await create(page);
   const sizes = await page.locator(".tile").evaluateAll((tiles) => tiles.map((t) => { const a = t.getBoundingClientRect(), b = t.querySelector("svg, img").getBoundingClientRect(); return Math.max(Math.abs(a.width - b.width), Math.abs(a.height - b.height), Math.abs(a.top - b.top)); }));
   expect(sizes).toHaveLength(9); expect(Math.max(...sizes)).toBeLessThanOrEqual(1);
+});
+test("E2E-27 Privacy and Licence open from the footer, are accessible and fit every width", async ({ page, request }) => {
+  const problems = watch(page);
+  for (const [name, text] of [["Privacy", "deleted after 30 days"], ["Licence", "proprietary software"]]) {
+    await page.goto("/"); await page.getByRole("contentinfo").getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`)); await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page.locator("main")).toContainText(text);
+    expect(await axe(page)).toEqual([]);
+    for (const width of [320, 768, 1440]) { await page.setViewportSize({ width, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${name} ${width}`).toBeLessThanOrEqual(0); }
+    const response = await request.get(`/${name.toLowerCase()}`); expect(response.status()).toBe(200); expect(response.headers()["content-security-policy"]).toContain("script-src 'self';");
+    for (const link of await page.locator("a[href^='/']").evaluateAll((a) => a.map((x) => x.getAttribute("href")))) expect((await request.get(link)).status(), link).toBe(200);
+  }
+  expect(problems.filter((p) => !/debugger eval code|cross-origin isolated/.test(p)), "other than warnings the test tools cause").toEqual([]);
+});
+test("E2E-28 a half-written brief is still there after visiting Privacy", async ({ page }) => {
+  await page.goto("/"); await page.locator("#description").fill("Harbour Books is a small bookshop by the sea."); await page.locator("#cadence").fill("3 posts a week"); await page.locator("#brand").fill("Harbour & Co");
+  const reading = await page.locator("#reading").innerText();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click(); await expect(page).toHaveURL(/\/privacy$/); await page.goBack();
+  await expect(page.locator("#description")).toHaveValue("Harbour Books is a small bookshop by the sea."); await expect(page.locator("#cadence")).toHaveValue("3 posts a week"); await expect(page.locator("#brand")).toHaveValue("Harbour & Co");
+  await expect.poll(() => page.locator("#reading").innerText()).toBe(reading);
 });

@@ -1,7 +1,7 @@
 // Request tracing: W3C Trace Context IDs + one structured JSON log line per event.
 // Same shape as the other prototypes, so logs from every jayantgoswami.com property share
 // one shape. Logs go to console (Workers Logs / `wrangler tail`); request summaries are also stored
-// in D1 `request_log` (src/db/repo.js). See docs/OBSERVABILITY.md.
+// in D1 `request_log` (src/db/repo.js). See docs/engineering/OBSERVABILITY.md.
 //
 // Privacy: no IP addresses, cookies, query strings or request bodies are logged. Every line passes
 // through redactDeep() as a last line of defence.

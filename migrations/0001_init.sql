@@ -1,5 +1,5 @@
 -- Campaign Crafter: usage and audit data only. Briefs, captions and contact details are never stored.
--- Columns are documented in docs/DATA-DICTIONARY.md. Times are ISO 8601 UTC text, or epoch seconds
+-- Columns are documented in docs/engineering/DATA-DICTIONARY.md. Times are ISO 8601 UTC text, or epoch seconds
 -- where the name ends in _at.
 CREATE TABLE IF NOT EXISTS request_log (
   span_id      TEXT PRIMARY KEY,

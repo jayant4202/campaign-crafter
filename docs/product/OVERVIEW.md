@@ -1,4 +1,4 @@
-# Product: what the video shows, and what we built
+# Overview: what the video shows, and what we built
 
 Source: `CampaignCrafter_Demo.mp4` (1 min 59 s, 1920 × 1080), looked at one frame per second. **The narration was not transcribed**, so anything said but not shown is missing here.
 

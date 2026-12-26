@@ -33,7 +33,7 @@ Turn on the pre-commit hook once per clone:
 git config core.hooksPath .githooks
 ```
 
-Commit the `package-lock.json` that `npm install` creates. It couldn't be made on the build machine, which has no npm.
+If you change a dependency, commit `package-lock.json` with it: CI installs exactly what it lists.
 
 ## First deployment
 Everything happens in GitHub Desktop, GitHub and the Cloudflare dashboard. No Node needed. Do the steps in this order: a deploy with the placeholder database ID fails with code 7404.
@@ -61,7 +61,6 @@ openssl rand -base64 32 | pbcopy
 7. **Domain.** Under **Settings → Domains & Routes**, confirm `campaign-crafter.apps.jayantgoswami.com`. The deploy creates it.
 8. **Check.** Open `/api/health`: `"status":"ok"` and your commit. In GitHub → **Actions → Production smoke test → Run workflow**. The run from the first push fails if Cloudflare wasn't connected within 15 minutes.
 9. **Protect the branch.** GitHub → **Settings → Rules → Rulesets**, target `campaign-crafter-main`: *Restrict deletions* and *Block force pushes*. Leave *Require signed commits* and *Require status checks* off, or direct pushes from GitHub Desktop are refused. So check CI after each push: a red gate doesn't stop the deploy.
-10. **Lock file.** From the CI run, download the `package-lock` artifact and commit `package-lock.json`.
 
 ## Settings
 All are Worker variables, read and clamped in `src/config.js`.
@@ -105,5 +104,5 @@ npx wrangler secret put TURNSTILE_SECRET
 ```
 
 3. In `wrangler.jsonc`, uncomment `"ai"` and set `GENERATION_MODE` to `workers-ai`.
-4. Update the privacy note under the form and SECURITY.md, then release.
+4. Update the `/privacy` page, PRIVACY.md, SECURITY.md and the note under the form, then release.
 5. `/api/health` should show `"ai":"on"`. `"blocked"` lists what's missing.

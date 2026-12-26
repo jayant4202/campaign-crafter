@@ -1,5 +1,26 @@
 # Version history
 
+Newest first. Each entry keeps its own rollback plan.
+
+## 0.1.2: privacy, licence and clearer documentation (26 December 2026)
+**Why:** the portfolio and Lending Atlas both link to privacy and licence pages; Campaign Crafter didn't. The documents were one flat list, hard to use for anyone who isn't an engineer.
+
+**For users:** Privacy and Licence are in the footer of every page. Text typed into the brief survives a visit to them, and "What we've understood" stays in step with it.
+
+**For product and engineering:** start at [the documentation home](../README.md). Product and engineering have their own sections, and records run newest first.
+
+**For operators:** no new settings, secrets or database changes. Every document except the README, CHANGELOG and SECURITY has moved, so old links to files in `docs/` no longer work.
+
+**Quality:** see the top of [TESTING](TESTING.md).
+
+**Optimised:** removed the CI fallback for a missing `package-lock.json` and its upload step. The two new pages load no script.
+
+**Known issues:** CC-1 to CC-9 and CC-11 in [ISSUES](ISSUES.md).
+
+### Rollback
+Return to 0.1.1 in Cloudflare → campaign-crafter → **Deployments → Rollback**. Side effects: `/privacy` and `/licence` return 404 and their footer links disappear. The smoke test then fails on those two pages until the commit is reverted too. Data, the secret and saved calendars are untouched. The portfolio links only to the home page, so it needs no rollback.
+
+
 ## 0.1.1: Safari fix (24 December 2026)
 **Why:** checking 0.1.0 on the live site in an iPhone profile showed a calendar with no posters.
 
@@ -38,10 +59,10 @@ Return to 0.1.0 in Cloudflare → campaign-crafter → **Deployments → Rollbac
 | Spend and rate limits fail closed | Partial | API-09 to API-14 with a stand-in model |
 | Turnstile on the first paid action | Partial | Built and tested; needs keys. No paid action in this release |
 | Personal data encrypted, or none stored | Pass | API-04 |
-| Threat model | Pass | [SECURITY](../SECURITY.md) |
-| Portfolio card, its tests and docs | Not done | Next, once 0.1.1 is live |
-| Tried from a phone and a VPN | Not done | Owner, once 0.1.1 is live |
-| Rollback plan | Partial | This project's is below; the portfolio's comes with its card |
+| Threat model | Pass | [SECURITY](../../SECURITY.md) |
+| Portfolio card, its tests and docs | Pass | Live in portfolio 2.1.0, 25 December 2026 |
+| Tried from a phone and a VPN | Not done | Owner |
+| Rollback plan | Pass | Below; the portfolio has its own |
 
 ### Rollback
 There is no earlier version. To withdraw it, disable the `campaign-crafter.apps.jayantgoswami.com` route in Cloudflare. Side effects: the site stops; calendars stay in visitors' browsers; the database and secret remain and cost nothing. No portfolio change is needed, as nothing links to it yet. General procedure: [ROLLBACK](ROLLBACK.md).

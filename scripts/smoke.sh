@@ -22,7 +22,7 @@ expect "GET /api/health" "$(fetch health "$BASE/api/health")" 200
 grep -q '"status":"ok"' "$tmp/health.b" && ok "status ok" || bad "health: $(head -c 300 "$tmp/health.b")"
 grep -q '"agents":"ok"' "$tmp/health.b" && ok "agent canary gave 2 + 2 + 3 + 2" || bad "agent canary failed"
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then grep -qE '"commit":"[0-9a-f]{7,40}"' "$tmp/health.b" && ok "commit reported" || bad "health has no build commit"; fi
-grep -q '"visitorKey":"set"' "$tmp/health.b" && ok "visitor key set" || bad "VISITOR_HASH_KEY is missing: add it as a runtime secret (docs/SETUP.md)"
+grep -q '"visitorKey":"set"' "$tmp/health.b" && ok "visitor key set" || bad "VISITOR_HASH_KEY is missing: add it as a runtime secret (docs/engineering/SETUP.md)"
 [[ "$(header health x-trace-id)" =~ ^[0-9a-f]{32}$ ]] && ok "trace id present" || bad "trace id missing"
 
 echo "Page and headers"
@@ -32,7 +32,7 @@ expect_header home content-security-policy "script-src 'self'"
 expect_header home content-security-policy "frame-ancestors 'none'"
 expect_header home strict-transport-security "max-age=63072000"
 expect_header home x-content-type-options "nosniff"
-for a in styles.css js/app.js js/shared/art.js fonts/gabarito.woff2 favicon.svg; do expect "GET /$a" "$(fetch a "$BASE/$a")" 200; done
+for a in privacy licence styles.css js/app.js js/shared/art.js fonts/gabarito.woff2 favicon.svg; do expect "GET /$a" "$(fetch a "$BASE/$a")" 200; done
 
 echo "Scanner probes (plain 404, never the home page)"
 for p in /.env /.git/HEAD /wp-login.php /api/nope; do expect "GET $p" "$(fetch p "$BASE$p")" 404; done

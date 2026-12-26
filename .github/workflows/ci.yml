@@ -1,7 +1,5 @@
 # Release gates for Campaign Crafter. Runs on every push and pull request. Cloudflare Workers Builds
-# deploys campaign-crafter-main by itself, without waiting for these checks (docs/OPERATIONS.md → Releases).
-#
-# `npm ci` is used once package-lock.json is committed; until then CI resolves it and uploads it.
+# deploys campaign-crafter-main by itself, without waiting for these checks (docs/engineering/OPERATIONS.md → Releases).
 name: CI
 
 on:
@@ -33,14 +31,7 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies
-        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      - name: Upload the resolved lockfile (commit it once, then CI uses npm ci)
-        if: ${{ hashFiles('package-lock.json') != '' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: package-lock
-          path: package-lock.json
-          retention-days: 7
+        run: npm ci
       - name: Build
         run: npm run build
       - name: Secret scan (gitleaks, full history)
@@ -73,7 +64,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm ci
       - run: npm run test:unit
 
   e2e:
@@ -85,7 +76,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
@@ -104,7 +95,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm ci
       - run: npm run lighthouse
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

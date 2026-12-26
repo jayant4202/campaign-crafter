@@ -12,9 +12,10 @@
 
 The original project's case study reports 65% less creation time. That is a result of the original, not of this prototype.
 
-## Now: 0.1.1
-- Set `VISITOR_HASH_KEY` (CC-10).
-- Portfolio card and case-study link, after the site is live.
+## Now: 0.1.2
+- Privacy and Licence pages, and documentation split by reader.
+- Try the live site from a real phone and a VPN (owner).
+- Decide who may use the posts people export (CC-11, owner).
 
 ## Next: 0.2.0
 - **AI trial** on the free allowance: 3 briefs, read by a person, with token use measured (CC-1).
@@ -29,7 +30,7 @@ The original project's case study reports 65% less creation time. That is a resu
 - Paid tier after free trials, if there's demand.
 
 ## Bug fixes
-See [ISSUES](ISSUES.md).
+See [ISSUES](../engineering/ISSUES.md).
 
 ## Risks
 | Risk | Response |

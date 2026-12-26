@@ -345,6 +345,13 @@ function loadTurnstile() {
   document.head.append(h("script", { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady", async: true }));
 }
 
+/** Browsers put typed text back after a visit to another page, some before this script runs and some after, without an input event. */
+function resume() {
+  const brand = $("brand").value;
+  if (brand && brand !== detectBrand($("description").value, fileName)) brandTouched = true;
+  updateReading();
+}
+
 function start() {
   $("month").append(...upcomingMonths(new Date(), config.monthsAhead).map((m) => h("option", { value: m.value }, m.label)));
   $("market").append(...Object.entries(MARKETS).map(([v, l]) => h("option", { value: v }, l)));
@@ -357,13 +364,14 @@ function start() {
   $("export").addEventListener("click", exportCsv);
   $("restart").addEventListener("click", restart);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("panel").hidden) closePanel(); });
+  window.addEventListener("pageshow", resume);
   wide.addEventListener("change", () => setSheet(!$("panel").hidden));
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved?.campaign?.posts?.length && parseMonth(saved.campaign.month)) { state = saved; fillForm(state.brief); showCalendar(false); }
   } catch { try { localStorage.removeItem(STORE); } catch { /* storage unavailable */ } }
-  updateReading();
+  resume();
   fetch("/api/config").then((r) => r.json()).then((c) => { config = { ...config, ...c }; $("version").textContent = `Version ${c.version}`; if (c.turnstileSiteKey) loadTurnstile(); if (selected) renderPanel(); }).catch(() => { /* defaults still work */ });
 }
 start();

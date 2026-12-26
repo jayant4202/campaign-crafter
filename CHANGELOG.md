@@ -1,9 +1,20 @@
 # Changelog
-Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/VERSION-HISTORY.md).
+Newest first. Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/engineering/VERSION-HISTORY.md).
 
-## [Unreleased]
+## [0.1.2] - 2026-12-26
+### Added
+- Privacy and Licence pages, linked from the footer of every page. Privacy is also linked under the brief form.
+- `PRIVACY.md`, and a documentation home with separate product and engineering sections.
+- A test that fails the build if a documentation link breaks, a document is missing from its index, or versions are out of order.
+
+### Changed
+- Documents that record events now run newest first. Reference documents stay by topic.
+- `SOURCES.md` moved to the repository root. Other documents moved to `docs/product/` or `docs/engineering/`.
+- CI always installs from `package-lock.json`.
+
 ### Fixed
-- The smoke test could check an old copy of the site just after a deploy. It now waits for five matching answers in a row. Workflow only; the app is unchanged.
+- After visiting another page and coming back, a half-written brief kept its text, but "What we've understood" could be blank and a typed brand name could be lost.
+- The smoke test could check an old copy of the site just after a deploy. It now waits for five matching answers in a row. Workflow only, live since 25 December.
 
 ## [0.1.1] - 2026-12-24
 ### Fixed

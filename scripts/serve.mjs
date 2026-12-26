@@ -15,7 +15,8 @@ export const ASSETS = {
   async fetch(request) {
     try {
       const path = normalize(decodeURIComponent(new URL(request.url).pathname));
-      const file = join(root, path === sep ? "index.html" : path);
+      // Like Cloudflare, serves privacy.html at /privacy.
+      const file = join(root, path === sep ? "index.html" : extname(path) ? path : `${path}.html`);
       if (!file.startsWith(root + sep)) throw new Error("outside");
       return new Response(await readFile(file), { headers: { "content-type": TYPES[extname(file)] || "application/octet-stream" } });
     } catch { return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } }); }
