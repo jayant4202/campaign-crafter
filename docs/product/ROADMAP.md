@@ -12,7 +12,7 @@
 
 The original project's case study reports 65% less creation time. That is a result of the original, not of this prototype.
 
-## Now: 0.2.3
+## Now: 0.2.4
 - The faults six simulated visitors found are fixed ([PERSONAS](PERSONAS.md)).
 - Instructions to leave something out are followed, or the person is told they weren't.
 - Try the live site from a real phone and a VPN (owner).

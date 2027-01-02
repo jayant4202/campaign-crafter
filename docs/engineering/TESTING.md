@@ -5,6 +5,17 @@ Latest results are first. Below them: [strategy](#strategy) and the [test catalo
 ## Results by release
 Newest first.
 
+### 0.2.4, 2 January 2027, before release
+| Check | Result |
+|---|---|
+| Unit, agent, API, regression and documentation | 88 of 88 passed |
+| Browser, five profiles, on Cloudflare's local runtime | 250 of 250 passed in one run |
+| The repaired tests and two like them, both Safari profiles, 15 times each | 120 of 120 passed. Before the repair, BRK-25 failed 3 times in 50 on the same Mac |
+| BRK-25 with the app's own fix removed | Fails, as it should |
+| Frames until a focused field is in view, 120 tries in each profile | Chromium and Firefox 0, WebKit 1 or 2. It always got there |
+
+**Not run yet:** CI on this version, real phones and screen readers, a real AI model.
+
 ### 0.2.3, 2 January 2027, before release
 | Check | Result |
 |---|---|
@@ -18,7 +29,9 @@ Newest first.
 
 **Found while testing this release:** "Write another version" followed quickly by "Start over" could remove the **Undo** button. An earlier full run failed on it in one browser only. BRK-07 now checks it in all five, and fails on the old code.
 
-**Not run yet:** CI and CodeQL on this version, real phones and screen readers, a real AI model, processor time on Cloudflare itself.
+After release: live on `0d2ba5c`, and the production smoke test passed. **CI failed:** BRK-11 and BRK-25 in the Safari profiles, 247 of 250 passed. Fixed in 0.2.4.
+
+**Not run:** real phones and screen readers, a real AI model, processor time on Cloudflare itself.
 
 ### 0.2.2, 26 December 2026, before release
 | Check | Result |

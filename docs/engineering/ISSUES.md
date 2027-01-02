@@ -24,6 +24,7 @@ Newest first.
 
 | Fixed | Found | Issue | Cause | Guarded by |
 |---|---|---|---|---|
+| 0.2.4, 2 Jan 2027 | 2 Jan 2027, CI | BRK-11 and BRK-25 failed in the Safari profiles | The tests read the page before WebKit had scrolled or reported the resize. The app was right | BRK-11, BRK-25 |
 | 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | "No Sunday" planned only Sundays | The day was found before the "no" | RG-17 |
 | 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | A second tab overwrote newer work | The brief page ignored changes from other tabs | BRK-15 |
 | 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | An early tap put the brief in the web address | The form worked before its code had loaded | BRK-21 |

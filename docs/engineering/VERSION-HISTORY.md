@@ -2,6 +2,24 @@
 
 Newest first. Each entry keeps its own rollback plan.
 
+## 0.2.4: tests that wait for Safari (2 January 2027)
+**Why:** 0.2.3 went live and works, but two of its browser tests failed in CI.
+
+**For users:** nothing changes.
+
+**For operators:** no new settings, secrets or database changes.
+
+**For engineers:** WebKit scrolls to a focused field one or two frames after `focus()`, and reports a resize slightly late. Chromium and Firefox scrolled at once. After a resize or a focus, use `expect.poll` or a Playwright assertion that waits, never a single `evaluate`.
+
+**Quality:** see the top of [TESTING](TESTING.md).
+
+**Optimised:** nothing in the app. Four one-time checks of the same kind were replaced, so CI should need fewer retries.
+
+**Known issues:** as in 0.2.3. See [ISSUES](ISSUES.md).
+
+### Rollback
+Return to 0.2.3 in Cloudflare → campaign-crafter → **Deployments → Rollback**. There are no side effects for visitors: only the version number changes. CI fails again if the commit is reverted. The portfolio needs no rollback.
+
 ## 0.2.3: tested by six simulated visitors (2 January 2027)
 **Why:** the owner asked for people of every skill level to be simulated trying to use, and break, the app. No visitor could harm another, but several could lose their own work or get the wrong calendar.
 

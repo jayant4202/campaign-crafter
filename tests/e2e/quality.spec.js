@@ -30,8 +30,8 @@ test("E2E-22 nothing scrolls sideways, at any size from 320 px", async ({ page }
 test("E2E-23 the phone sheet is a real dialog: the page behind can't be reached", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 }); await create(page);
   await expect(page.locator("#panel")).toBeHidden(); await openUnfinished(page);
-  await expect(page.getByRole("dialog")).toBeVisible(); expect(await page.locator(".cal-head").evaluate((e) => e.inert)).toBe(true);
-  await page.getByRole("button", { name: "Close post" }).click(); expect(await page.locator(".cal-head").evaluate((e) => e.inert)).toBe(false);
+  await expect(page.getByRole("dialog")).toBeVisible(); await expect(page.locator(".cal-head")).toHaveJSProperty("inert", true);
+  await page.getByRole("button", { name: "Close post" }).click(); await expect(page.locator(".cal-head")).toHaveJSProperty("inert", false);
 });
 test("E2E-24 security headers and 404s on the real runtime", async ({ request }) => {
   const home = await request.get("/"); const h = home.headers();

@@ -1,6 +1,12 @@
 # Changelog
 Newest first. Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/engineering/VERSION-HISTORY.md).
 
+## [0.2.4] - 2027-01-02
+Nothing changes for visitors.
+
+### Fixed
+- Two browser tests failed in CI because they looked at the page a moment before Safari's engine had finished scrolling or resizing. They now wait for the result.
+
 ## [0.2.3] - 2027-01-02
 Six simulated visitors used the app from start to finish, from a first-timer to someone who reads source code for fun. This release fixes what stopped them. See [PERSONAS](docs/product/PERSONAS.md).
 

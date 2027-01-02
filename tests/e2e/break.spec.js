@@ -86,7 +86,7 @@ test("BRK-10 two tabs show the same calendar", async ({ page, context }) => {
 });
 test("BRK-11 turning a phone or resizing with a post open leaves nothing stuck", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 }); await create(page); await openUnfinished(page);
-  await page.setViewportSize({ width: 1280, height: 800 }); expect(await page.locator(".cal-head").evaluate((e) => e.inert)).toBe(false); expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
+  await page.setViewportSize({ width: 1280, height: 800 }); await expect(page.locator(".cal-head")).toHaveJSProperty("inert", false); await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
   await page.setViewportSize({ width: 390, height: 800 }); await expect(page.getByRole("dialog")).toBeVisible(); await page.keyboard.press("Escape"); await expect(page.locator("#panel")).toBeHidden(); await expect(page.locator("#export")).toBeEnabled();
 });
 test("BRK-12 blocked storage: the whole journey still works", async ({ page }) => {
@@ -167,7 +167,8 @@ test("BRK-25 a field being edited is never hidden behind the Approve bar, even w
     await page.setViewportSize(size);
     for (const id of ["edit-theme", "edit-tags", "edit-headline", "edit-day"]) {
       await page.locator("#panel").evaluate((e) => { e.scrollTop = 0; }); await page.locator(`#${id}`).focus();
-      expect(await page.locator(`#${id}`).evaluate((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return at === e || e.contains(at); }), `${id} at ${size.width}`).toBe(true);
+      // Safari's engine scrolls to a focused field a frame or two later, so wait for the result.
+      await expect.poll(() => page.locator(`#${id}`).evaluate((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return at === e || e.contains(at); }), { message: `${id} at ${size.width}` }).toBe(true);
     }
   }
 });
