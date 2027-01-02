@@ -6,8 +6,8 @@ Campaign Crafter is a public demo with no accounts. This is the detailed notice;
 | Data | Why | Protection | Kept for |
 |---|---|---|---|
 | Brief: brand, goals, audience, colours, dates | To create the calendar | Used in memory; **never stored or logged** on the server | Not kept |
-| Brief, calendar, edits and approvals in the browser | So work is there on the next visit | Stays on the visitor's device | Until "Start over", or the visitor clears site data |
-| IP address | Request limits | Never stored or logged by the app. Only a keyed hash that changes daily | Hash: 30 days in the request log |
+| Unfinished brief, calendar, edits and approvals in the browser | So work is there on the next visit | Stays on the visitor's device | Until "Start over", or the visitor clears site data |
+| IP address | Request limits | Never stored or logged by the app. Only a keyed hash that changes daily. For IPv6, only the network part (/64) is hashed | Hash: 30 days in the request log |
 | Request details: time, route, result, duration, country, client type | Reliability and security | No query strings, bodies or IP addresses; text is masked | 30 days (`LOG_RETENTION_DAYS`) |
 | Totals per calendar: month, market, number of posts | To check counts are right | No brief text | 30 days |
 

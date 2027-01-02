@@ -13,7 +13,7 @@ Cloudflare D1 (SQLite), strict tables, created by `migrations/`. No brief, capti
 | method, route | TEXT | For example `POST`, `/api/campaigns` |
 | status | INTEGER | HTTP status |
 | duration_ms | INTEGER | Time taken |
-| visitor_hash | TEXT | Keyed hash of the IP address; changes daily |
+| visitor_hash | TEXT | Keyed hash of the IP address (its /64 network for IPv6); changes daily |
 | client | TEXT | `browser`, `bot`, `other` or `unknown` |
 | country | TEXT | Two letters, from Cloudflare |
 | error_code | TEXT | For example `rate_limited`; empty on success |
@@ -41,4 +41,4 @@ Cloudflare D1 (SQLite), strict tables, created by `migrations/`. No brief, capti
 **Retention:** logs 30 days (`LOG_RETENTION_DAYS`), counters until they expire. The purge runs daily at 03:37 UTC.
 
 ## In the browser
-`localStorage["campaign-crafter.v1"]` holds the brief, calendar and approvals until "Start over".
+`localStorage["campaign-crafter.v1"]` holds the brief, calendar and approvals until "Start over". `localStorage["campaign-crafter.draft.v1"]` holds a brief still being written; it goes when a calendar is made or on "Start over".

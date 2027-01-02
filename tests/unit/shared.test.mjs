@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseCadence } from "../../public/js/shared/cadence.js";
 import { daysIn, longDate, upcomingMonths, weekdayOf, weekOf, weekRange } from "../../public/js/shared/dates.js";
+import { linesFor } from "../../src/agents/occasionlines.js";
 import { easter, missingMoving, OCCASIONS, occasionsIn } from "../../public/js/shared/occasions.js";
 import { contrast, parsePalette, readableOn, safeHex } from "../../public/js/shared/palette.js";
 import { analyseBrief, detectBrand, validateBrief } from "../../public/js/shared/brief.js";
@@ -44,7 +45,7 @@ test("UT-05 occasions: rules, movable dates and markets", () => {
 });
 test("UT-06 every occasion is complete, valid and drawable", () => {
   assert.equal(new Set(OCCASIONS.map((o) => o.id)).size, OCCASIONS.length);
-  for (const o of OCCASIONS) { assert.ok(MOTIFS[o.motif], `${o.name} motif`); assert.ok(o.line && o.ask && o.headline.length <= 40, o.name); }
+  for (const o of OCCASIONS.map((x) => ({ ...x, ...linesFor(x.id) }))) { assert.ok(MOTIFS[o.motif], `${o.name} motif`); assert.ok(o.line && o.ask && o.headline.length <= 40, o.name); }
   for (let m = 1; m <= 12; m++) for (const k of ["IN", "GB", "GLOBAL"]) for (const o of occasionsIn({ year: 2027, month: m }, k)) assert.ok(o.day >= 1 && o.day <= daysIn(2027, m), o.name);
 });
 test("UT-07 palettes: names, hex, defaults, readable text", () => {
@@ -64,7 +65,7 @@ test("UT-09 audiences don't keep a stray capital mid-sentence", () => {
 });
 test("UT-10 validation: missing fields, unknown market, oversized and control characters", () => {
   const bad = validateBrief({}); assert.equal(bad.ok, false);
-  assert.deepEqual(Object.keys(bad.errors).sort(), ["audience", "brand", "cadence", "description", "goals", "month", "outcomes"]);
+  assert.deepEqual(Object.keys(bad.errors).sort(), ["brand", "description", "month"]);
   assert.equal(validateBrief(brief({ market: "__proto__" })).brief.market, "GLOBAL");
   assert.ok(validateBrief(brief({ description: "x".repeat(9000) })).brief.description.length <= 4000);
   assert.equal(validateBrief(brief({ brand: "Bad\u0000\u0007 Name" })).brief.brand.includes("\u0000"), false);

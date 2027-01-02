@@ -8,6 +8,10 @@ Most severe first.
 | CC-1 | AI writing and images have never run on a real model; quality and token use are unknown | High, if AI is switched on | Trial within the free allowance, with the owner's approval |
 | CC-3 | The demo video's narration wasn't transcribed | Low | Transcribe on request |
 | CC-6 | English only. Captions can be edited into another language, but the reader and checker expect English | Low | Later |
+| CC-17 | Captions are general for trades without their own lines, such as dental, payroll and children's shops, and seldom follow the goal. Some phrases lack "the" or "our" | Medium | 0.3.0 |
+| CC-18 | Planning starts next month; the current month can't be chosen | Medium | 0.3.0 |
+| CC-19 | Instructions such as "don't ask questions" can't be followed | Low: the brief page says so | AI trial (CC-1) |
+| CC-20 | A new calendar replaces approved posts | Low: said beforehand, and Undo brings them back | 0.3.0 |
 | CC-8 | Occasion dates cover India, the UK and a short worldwide list | Low | Add markets on demand |
 | CC-9 | On the custom domain, Cloudflare injects a bot-detection script and its analytics beacon. The security policy blocks both, so the browser console shows errors | Low, not visible to visitors | Accepted. Allowing the beacon (`WEB_ANALYTICS`) would break the "no third-party requests" promise in SECURITY; the bot script can't be allowed without weakening the policy |
 | CC-11 | The licence allows personal evaluation only and doesn't say who may use the posts people export | Low while it's a demo | Owner to decide, then update LICENSE and `/licence` |
@@ -20,6 +24,12 @@ Newest first.
 
 | Fixed | Found | Issue | Cause | Guarded by |
 |---|---|---|---|---|
+| 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | "No Sunday" planned only Sundays | The day was found before the "no" | RG-17 |
+| 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | A second tab overwrote newer work | The brief page ignored changes from other tabs | BRK-15 |
+| 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | An early tap put the brief in the web address | The form worked before its code had loaded | BRK-21 |
+| 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | Medical claims passed the check | No rule for them, and claims in the brief were trusted | RG-28 |
+| 0.2.3, 2 Jan 2027 | 2 Jan 2027, simulated visitors | Lost typing, double taps, phone Back, squashed weeks, lost keyboard focus, hidden fields, dropped offers: see [CHANGELOG](../../CHANGELOG.md) | Various | RG-18 to RG-31, BRK-16 to BRK-28 |
+| 0.2.3, 2 Jan 2027 | 2 Jan 2027, dependency check | 9 known vulnerabilities in developer tools | Old versions held back by other tools | `npm audit` in CI, now at high |
 | 0.2.1, 26 Dec 2026 | 26 Dec 2026, CI | RG-14 failed in CI but passed locally | The test wrote out a list nested 9,000 deep, which Node 24 can't do and the newer engine on the build Mac can | RG-14 sends it as text |
 | 0.2.1, 26 Dec 2026 | 26 Dec 2026, code review | The local server never answered a malformed address | An unhandled error in the request handler | RG-15 |
 | 0.2.0, 26 Dec 2026 | 26 Dec 2026, code review | CC-12: a saved calendar was deleted once its month began | The month was no longer in the list, and the error handler cleared storage | BRK-01, BRK-02 |

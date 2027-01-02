@@ -37,8 +37,12 @@ export async function create(page, name = "cricket club") {
   await page.getByRole("button", { name: "Create calendar" }).click();
   await expect(page.locator("#calendar-title")).toBeVisible();
 }
-/** Opens a post that still has a blank to fill. Works on the desktop side panel and the phone sheet. */
-export const openUnfinished = async (page) => { await page.locator(".tile:has(.mark:not(.ok))").first().click(); await expect(page.locator("#panel")).toBeVisible(); };
+/** Opens a post and leaves a blank in its caption. Works on the desktop side panel and the phone sheet. */
+export const openUnfinished = async (page) => {
+  await page.locator(".tile").first().click(); await expect(page.locator("#panel")).toBeVisible();
+  const caption = page.locator("#edit-caption"); await caption.fill(`${await caption.inputValue()} [add link]`); await expect(page.locator("#checks")).toContainText("before publishing");
+  await page.locator("#panel").evaluate((e) => { e.scrollTop = 0; }); // as a person would find it, not wherever typing left it
+};
 // Warnings the test browsers print about themselves or the tools driving them, not about the page.
 const TOOLING = /debugger eval code|not cross-origin isolated/;
 /** Fails the test on any console error, page error or blocked resource. */

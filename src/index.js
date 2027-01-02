@@ -53,7 +53,7 @@ async function createCampaign(ctx) {
   const campaign = await runCampaign({ brief, cfg: ctx.cfg, ai, log: ctx.log });
   const s = campaign.stats;
   ctx.later(() => ctx.repo?.logRun({ span_id: ctx.trace.spanId, trace_id: ctx.trace.traceId, ts: new Date().toISOString(), writer: campaign.writer, campaign_month: campaign.month, market: campaign.market, posts_requested: campaign.cadence.total, posts_planned: campaign.posts.length, rewrites: s.rewrites, fallbacks: s.fallbacks, to_confirm: s.toConfirm, duration_ms: Date.now() - t }));
-  return json({ campaign, notice, traceId: ctx.trace.traceId });
+  return json({ campaign, notice: [notice, ...campaign.advice].filter(Boolean).join(" ") || null, traceId: ctx.trace.traceId });
 }
 
 async function redraftPost(ctx) {
@@ -99,9 +99,11 @@ const CANARY = () => ({ brand: "Canary Club", description: "Canary Club is a cri
 async function handleApi(ctx) {
   const { request, url, cfg, repo } = ctx;
   if (overBurst(ctx.visitor, cfg.burstPerMinute)) throw new AppError(429, "burst", "That’s a lot of requests. Wait a minute, then try again.");
-  const handler = ROUTES[`${request.method} ${url.pathname}`];
+  const method = request.method === "HEAD" ? "GET" : request.method; // the runtime leaves the body out of a HEAD reply
+  const handler = ROUTES[`${method} ${url.pathname}`];
   if (!handler) {
-    const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
+    const known = Object.keys(ROUTES).find((r) => r.endsWith(` ${url.pathname}`))?.split(" ")[0];
+    ctx.allow = known === "GET" ? "GET, HEAD" : known;
     throw known ? new AppError(405, "method_not_allowed", "That method isn’t allowed here.") : new AppError(404, "not_found", "There’s nothing at this address.");
   }
   if (request.method === "POST") {
@@ -134,7 +136,7 @@ export default {
       const known = e instanceof AppError;
       code = known ? e.code : "internal";
       if (!known) ctx.log("error", "unhandled", { reason: e.message, stack: e.stack });
-      response = json({ error: { code, message: known ? e.message : "Something went wrong on our side. Please try again.", ...(known ? e.extra : {}), traceId: trace.traceId } }, known ? e.status : 500);
+      response = json({ error: { code, message: known ? e.message : "Something went wrong on our side. Please try again.", ...(known ? e.extra : {}), traceId: trace.traceId } }, known ? e.status : 500, ctx.allow ? { allow: ctx.allow } : {});
     }
     response = withHeaders(response, { ...securityHeaders({ turnstile: Boolean(publicConfig(cfg).turnstileSiteKey), webAnalytics: cfg.webAnalytics, upgrade: cfg.environment === "production" }), "X-Trace-Id": trace.traceId, traceparent: trace.traceparent });
     const fields = requestFields(request, url, trace);

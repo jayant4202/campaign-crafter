@@ -5,6 +5,21 @@ Latest results are first. Below them: [strategy](#strategy) and the [test catalo
 ## Results by release
 Newest first.
 
+### 0.2.3, 2 January 2027, before release
+| Check | Result |
+|---|---|
+| Six simulated visitors on 0.2.2 ([PERSONAS](../product/PERSONAS.md)) | All reported. No way found to reach another visitor's data. Their faults are fixed or listed in [ISSUES](ISSUES.md) |
+| Unit, agent, API, regression and documentation | 88 of 88 passed |
+| Browser, five profiles, on Cloudflare's local runtime | 246 of 250 passed together. The other four, all Firefox, timed out or crashed while the Mac was overloaded; Firefox alone, one test at a time with a 90-second limit, passed 50 of 50 on the same code |
+| Lighthouse, mobile, 3 runs | 100 in every category. Script 37 KB of a 90 KB budget, page 102 KB of 200 KB, as sent compressed |
+| Smoke script on the local Node server | 27 of 27 passed |
+| Known npm advisories (OSV database) | None in 454 packages; 0.2.2 had 9, all in developer tools |
+| Time to plan a month with a long daily brief, build Mac | 20.1 ms before, 2.6 ms after |
+
+**Found while testing this release:** "Write another version" followed quickly by "Start over" could remove the **Undo** button. An earlier full run failed on it in one browser only. BRK-07 now checks it in all five, and fails on the old code.
+
+**Not run yet:** CI and CodeQL on this version, real phones and screen readers, a real AI model, processor time on Cloudflare itself.
+
 ### 0.2.2, 26 December 2026, before release
 | Check | Result |
 |---|---|
@@ -127,7 +142,11 @@ Run `npm run test:unit`, `npm run test:e2e`, `npm run lighthouse`, `npm run smok
 | RG-01 to RG-03 | `tests/unit/regression.test.mjs` | 45 ways to ask for posts; contradictions questioned; posts on the days asked for |
 | RG-04 to RG-10 | same | Brand names, whole sentences, whole-word checks, no duplicate rewrites, emoji, festival dates, sector lines |
 | RG-11 to RG-16 | same | Body limit, flood guard, months that have begun, hostile requests, local server files, reading time |
+| RG-17 to RG-24 | same | Days to leave out, short briefs, discounts, contact details, markup in names, IPv6, HTTP methods, serious days |
+| RG-25 to RG-31 | same | Harder schedules, audiences, every item promoted, restricted claims, instructions to leave out, quiet brands, advertising rules |
 | BRK-01 to BRK-14 | `tests/e2e/break.spec.js` | Saved and damaged data, undo, files, server faults, impatient clicks, long names, two tabs, resizing, blocked storage, posters that can't load |
+| BRK-15 to BRK-23 | same | Two tabs, damaged saves, drafts, double taps, phone Back, squashed weeks, early taps, long text, slow server |
+| BRK-24 to BRK-28 | same | Keyboard focus, zoomed fields, lasting Undo, errors clearing, replacing approved posts, files that aren't text |
 | E2E-01 to E2E-13 | `tests/e2e/journey.spec.js` | Brief to approved post, upload, undo, move, reload, CSV, PNG, server fault, HTML injection, AI image button, real font widths |
 | E2E-20 to E2E-28 | `tests/e2e/quality.spec.js` | axe on 4 screens, keyboard, 320 to 1440 px, phone dialog, headers, no outside requests or cookies, posters visible, Privacy and Licence pages, brief kept after visiting Privacy |
 | DOC-01 to DOC-05 | `tests/unit/docs.test.mjs` | Links resolve, every document is indexed, records run newest first, versions agree, header and footer match on every page |

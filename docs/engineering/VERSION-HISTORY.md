@@ -2,6 +2,24 @@
 
 Newest first. Each entry keeps its own rollback plan.
 
+## 0.2.3: tested by six simulated visitors (2 January 2027)
+**Why:** the owner asked for people of every skill level to be simulated trying to use, and break, the app. No visitor could harm another, but several could lose their own work or get the wrong calendar.
+
+**For users:** a description and a name are enough. Work is kept as it is typed. "No Sunday" means no Sunday. Instructions to leave something out are followed or questioned. Details are in the [CHANGELOG](../../CHANGELOG.md).
+
+**For operators:** no new settings, secrets or database changes. Visitor hashes for IPv6 change once, so limits restart on release day. `HEAD /api/health` now works for uptime monitors. CI fails on high npm advisories, not only critical ones.
+
+**For engineers:** `analyseBrief` also returns `contact`, `banned`, `noDates`, `quiet` and `tradeNote`. A campaign has an `advice` list, shown with the notice. The words for each occasion moved to `src/agents/occasionlines.js`. The checker loads with the posters, not with the brief page. Use `aria-disabled` for a busy button: `disabled` throws keyboard users off it. `E2E_PORT` moves the browser tests to another port when 8816 is taken.
+
+**Quality:** see the top of [TESTING](TESTING.md).
+
+**Optimised:** planning a full month with a long brief fell from about 20 ms to 3 ms on the build Mac, which matters because Cloudflare's free plan allows about 10 ms of processor time per request. Festival captions and the checker no longer download with the brief page, which makes room for the new features within the script budget.
+
+**Known issues:** captions are still general for many trades (CC-17), and the current month can't be planned (CC-18). See [ISSUES](ISSUES.md).
+
+### Rollback
+Return to 0.2.2 in Cloudflare → campaign-crafter → **Deployments → Rollback**. Side effects: the faults above come back. Saved calendars open in both versions; an unfinished brief saved by 0.2.3 is ignored, not lost. The portfolio needs no rollback.
+
 ## 0.2.2: nothing typed is parsed (26 December 2026)
 **Why:** GitHub code scanning has two open alerts.
 

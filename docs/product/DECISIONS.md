@@ -4,6 +4,11 @@ Newest first. Add new ones at the top.
 
 | Date | Decision | Why | Cost, or when to revisit |
 |---|---|---|---|
+| 2 Jan 2027 | Only the description and brand name are required | A first-timer met five red errors after one honest sentence | Thinner briefs give plainer posts |
+| 2 Jan 2027 | Without contact details in the brief, posts say "Send us a message" instead of "[add link]" | Most small sellers have no website, and the blank stopped them approving | Marketers add their own link |
+| 2 Jan 2027 | Cures, guarantees and named rivals are questioned even when the brief says them | The brief isn't proof | One more tap for honest brands |
+| 2 Jan 2027 | Brands that speak to people in grief get quiet posts and no festivals | A cheerful template can hurt | Ten lines only, so a month above about 10 posts repeats |
+| 2 Jan 2027 | The `workers.dev` address stays on | The live tests use it, because Cloudflare's bot check blocks them on the custom domain | It serves the same public site |
 | 26 Dec 2026 | Ask when a post count contradicts itself | A wrong guess gives a wrong calendar; a question takes seconds | One more step for unclear requests |
 | 26 Dec 2026 | Sector captions are fixed lines, labelled as general advice | Free, and they can't invent facts about a brand | New sectors are added by hand (`src/agents/sectors.js`) |
 | 26 Dec 2026 | Refuse floods in memory, before the database | Protects the free plan's daily database allowance | Each Cloudflare instance counts alone, so it's a ceiling, not an exact limit |

@@ -8,7 +8,7 @@ import { analyseBrief } from "../../public/js/shared/brief.js";
 import { parseCadence } from "../../public/js/shared/cadence.js";
 import { checkPlan, checkPost, needsPerson, needsRewrite } from "../../public/js/shared/checker.js";
 import { daysIn, parseMonth } from "../../public/js/shared/dates.js";
-import { plural } from "../../public/js/shared/text.js";
+import { joinList, plural } from "../../public/js/shared/text.js";
 import { AppError } from "../lib/http.js";
 import { writeWithAi } from "./aiwriter.js";
 import { direct } from "./artdirector.js";
@@ -37,13 +37,13 @@ function prepare(brief, cfg) {
   if (!cadence.ok) throw new AppError(422, "invalid_brief", cadence.error, { fields: { cadence: cadence.error } });
   return { month, cadence, profile: { ...analyseBrief(brief), sector: sectorOf(brief) } };
 }
-const context = (profile, month) => ({ brand: profile.brand, corpus: profile.corpus, year: month.year });
+const context = (profile, month) => ({ brand: profile.brand, corpus: profile.corpus, year: month.year, banned: profile.banned });
 
 /** Uses the first version that passes the hard rules. If a busy month has used them all, tries another kind of post. */
-const SPARE_ANGLES = ["question", "audience", "story", "behind", "value", "challenge", "tip"];
+const SPARE_ANGLES = ["question", "audience", "story", "behind", "value", "challenge", "tip"], QUIET_ANGLES = ["value", "ask", "offer"];
 function writeBuiltIn(slot, profile, ctx, others, from = 0) {
   let first;
-  for (const angle of slot.occasion ? [slot.angle] : [slot.angle, ...SPARE_ANGLES.filter((a) => a !== slot.angle)]) {
+  for (const angle of slot.occasion ? [slot.angle] : [slot.angle, ...(profile.quiet ? QUIET_ANGLES : SPARE_ANGLES).filter((a) => a !== slot.angle)]) {
     for (let v = from; v < from + 6; v++) {
       const post = writePost({ ...slot, angle }, profile, v);
       first ??= post;
@@ -56,7 +56,7 @@ function writeBuiltIn(slot, profile, ctx, others, from = 0) {
 export async function runCampaign({ brief, cfg, ai = null, log = () => {} }) {
   const r = recorder(log);
   const { month, cadence, profile } = await r.run("Brief analyst", "reader", () => prepare(brief, cfg),
-    (x) => `Read ${plural(x.profile.goals.length, "goal")}, ${plural(x.profile.audiences.length, "audience")} and ${plural(x.profile.offers.length, "thing")} to promote. Counted ${plural(x.cadence.total, "post")}.`);
+    (x) => `Read ${plural(x.profile.goals.length, "goal or outcome")}, ${plural(x.profile.audiences.length, "audience")} and ${plural(x.profile.offers.length, "thing")} to promote. Counted ${plural(x.cadence.total, "post")}.`);
   const slots = await r.run("Planner", "maker", () => plan(profile, cadence, month, cfg), (s) => `Placed ${plural(s.length, "post")}, ${s.filter((x) => x.occasion).length} on occasions.`);
   await r.run("Checker", "checker", () => {
     const issues = checkPlan(slots, cadence, daysIn(month.year, month.month));
@@ -105,10 +105,14 @@ export async function runCampaign({ brief, cfg, ai = null, log = () => {} }) {
     return n ? `${plural(n, "post")} ${n === 1 ? "needs" : "need"} a person to confirm something.` : "Nothing left to confirm.";
   });
 
+  const said = posts.map((p) => `${p.theme}\n${p.caption}`.toLowerCase()).join("\n"), missed = profile.offers.filter((x) => !said.includes(x.toLowerCase()));
+  const advice = [profile.quiet && "This brief is about loss, so we kept to a few quiet lines and left festivals out. Read every post with care.", profile.tradeNote,
+    missed.length && `No post mentions ${joinList(missed)}. Add ${missed.length > 1 ? "them" : "it"} to a caption, or plan more posts.`].filter(Boolean);
+
   const writers = new Set(posts.map((p) => p.writer));
   return {
     brand: profile.brand, month: brief.month, market: profile.market, cadence: { total: cadence.total, weeks: cadence.weeks, notes: cadence.notes },
-    colors: palette.colors, posts, steps: r.steps,
+    advice, colors: palette.colors, posts, steps: r.steps,
     writer: writers.size > 1 ? "mixed" : [...writers][0], stats: { ...stats, toConfirm: posts.filter((p) => needsPerson(p.findings)).length },
   };
 }

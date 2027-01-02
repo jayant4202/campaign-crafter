@@ -22,7 +22,10 @@ There are no cookies, accounts or third-party requests. The full notice, and wha
 | AI invents facts or offers | Checker compares each claim with the brief and sends it to a person | UT-12, AG-10 |
 | Running up AI usage | Off by default; needs all prerequisites; bot check; per-visitor and site caps; **fails closed** | API-10 to API-14 |
 | Cross-site requests | Origin check; same-origin resource policy | API-06, E2E-24 |
-| Flooding | 40 POST requests per visitor per minute, counted in the database. Before that, 120 requests of any kind per visitor per minute, counted in memory by each Cloudflare instance. Bodies are cut off at 32 KB while being read | API-06, API-09, RG-11, RG-12 |
+| Flooding | 40 POST requests per visitor per minute, counted in the database. Before that, 120 API requests per visitor per minute, counted in memory by each Cloudflare instance. Bodies are cut off at 32 KB while being read | API-06, API-09, RG-11, RG-12 |
+| Avoiding limits by changing IPv6 address | A whole /64 network counts as one visitor | RG-22 |
+| A brief leaking into the web address | The form can't be sent until the page's code has loaded, and never as a link | BRK-21 |
+| Vulnerable developer tools | Fixed versions pinned in `package.json` under `overrides`; CI fails on high advisories | `npm audit` |
 | Malformed input | Only text is accepted as text; lists, objects and deep nesting are refused | RG-08, RG-14 |
 | SQL injection | Bound parameters only, in one module | `src/db/repo.js` |
 | Spreadsheet formula injection in the CSV | Risky cells are prefixed | UT-19 |

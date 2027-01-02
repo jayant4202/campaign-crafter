@@ -21,38 +21,38 @@
 <section id="view-brief" aria-labelledby="brief-title">
   <div class="intro">
     <button class="btn" id="back" type="button" hidden>Back to your calendar</button>
-    <h1 id="brief-title">One brief. A month of posts.</h1>
-    <p>Tell us about the brand and what you want this month. You’ll get a calendar with a poster and caption for every post, ready to edit and approve.</p>
+    <h1 id="brief-title" tabindex="-1">One brief. A month of posts.</h1>
+    <p>Tell us about the brand and what you want from the month. You’ll get a calendar with a poster and caption for every post, ready to edit and approve.</p>
     <p class="samples">No brief to hand? <span id="samples"></span></p>
   </div>
   <div class="brief-grid">
-    <form id="form" novalidate>
-      <p id="form-error" class="alert" role="alert" hidden></p>
+    <form id="form" method="post" novalidate>
+      <p id="form-error" class="alert" role="alert" tabindex="-1" hidden></p>
       <fieldset>
         <legend>The brand</legend>
         <div class="field">
           <label for="description">Company description</label>
           <p class="hint" id="description-hint">A few sentences is plenty. What do you do, and what do you sell?</p>
-          <textarea id="description" name="description" rows="5" maxlength="4000" aria-describedby="description-hint description-error"></textarea>
+          <textarea id="description" name="description" rows="5" maxlength="4000" aria-required="true" aria-describedby="description-hint description-error"></textarea>
           <p class="error" id="description-error"></p>
           <div class="drop" id="drop"><label class="btn small" for="file">Upload a .txt file</label><input id="file" type="file" accept=".txt,text/plain"><span id="file-status" role="status">or drop it here</span></div>
         </div>
         <div class="field">
           <label for="brand">Brand name</label>
-          <p class="hint" id="brand-hint">Filled in from the description. Change it if it’s wrong.</p>
-          <input id="brand" name="brand" type="text" maxlength="60" autocomplete="organization" aria-describedby="brand-hint brand-error">
+          <p class="hint" id="brand-hint">We fill this in when the description says it. Change it if it’s wrong.</p>
+          <input id="brand" name="brand" type="text" maxlength="60" autocomplete="organization" aria-required="true" aria-describedby="brand-hint brand-error">
           <p class="error" id="brand-error"></p>
         </div>
       </fieldset>
       <fieldset>
         <legend>The month’s job</legend>
-        <div class="field"><label for="goals">Company goals</label><textarea id="goals" name="goals" rows="3" maxlength="1000" placeholder="Increase brand awareness, improve customer engagement" aria-describedby="goals-error"></textarea><p class="error" id="goals-error"></p></div>
-        <div class="field"><label for="audience">Target audience</label><textarea id="audience" name="audience" rows="2" maxlength="1000" placeholder="Young professionals, students, local families" aria-describedby="audience-error"></textarea><p class="error" id="audience-error"></p></div>
-        <div class="field"><label for="outcomes">Desired outcomes</label><textarea id="outcomes" name="outcomes" rows="2" maxlength="1000" placeholder="Promote weekend classes and gift cards" aria-describedby="outcomes-error"></textarea><p class="error" id="outcomes-error"></p></div>
+        <div class="field"><label for="goals">Company goals <span class="optional">(optional)</span></label><textarea id="goals" name="goals" rows="3" maxlength="1000" placeholder="Increase brand awareness, improve customer engagement" aria-describedby="goals-error"></textarea><p class="error" id="goals-error"></p></div>
+        <div class="field"><label for="audience">Target audience <span class="optional">(optional)</span></label><textarea id="audience" name="audience" rows="2" maxlength="1000" placeholder="Young professionals, students, local families" aria-describedby="audience-error"></textarea><p class="error" id="audience-error"></p></div>
+        <div class="field"><label for="outcomes">Desired outcomes <span class="optional">(optional)</span></label><textarea id="outcomes" name="outcomes" rows="2" maxlength="1000" placeholder="Promote weekend classes and gift cards" aria-describedby="outcomes-error"></textarea><p class="error" id="outcomes-error"></p></div>
       </fieldset>
       <fieldset>
         <legend>The calendar</legend>
-        <div class="field"><label for="cadence">How many posts?</label><p class="hint" id="cadence-hint">Say it your way, like “2 a week, then 3 in the last week” or “every Monday and Thursday”.</p><textarea id="cadence" name="cadence" rows="2" maxlength="300" aria-describedby="cadence-hint cadence-error"></textarea><p class="error" id="cadence-error"></p></div>
+        <div class="field"><label for="cadence">How many posts? <span class="optional">(optional)</span></label><p class="hint" id="cadence-hint">Say it your way, like “2 a week, then 3 in the last week” or “every day except Sunday”. Leave it empty for 2 a week.</p><textarea id="cadence" name="cadence" rows="2" maxlength="300" aria-describedby="cadence-hint cadence-error"></textarea><p class="error" id="cadence-error"></p></div>
         <div class="pair">
           <div class="field"><label for="month">Month</label><select id="month" name="month" aria-describedby="month-error"></select><p class="error" id="month-error"></p></div>
           <div class="field"><label for="market">Audience is mainly in</label><select id="market" name="market"></select></div>
@@ -60,7 +60,8 @@
         <div class="field"><label for="palette">Colours <span class="optional">(optional)</span></label><input id="palette" name="palette" type="text" maxlength="200" placeholder="Royal blue and pink, or #2546c8" autocomplete="off"></div>
       </fieldset>
       <div id="turnstile"></div>
-      <button class="btn primary big" id="submit" type="submit">Create calendar</button>
+      <p class="notice" id="replacing" hidden></p>
+      <button class="btn primary big" id="submit" type="submit" disabled>Create calendar</button>
       <p class="hint">Your brief is used to create the calendar and isn’t stored on our server. It’s kept in this browser until you start over. <a href="/privacy">Privacy</a></p>
     </form>
     <aside class="reading" aria-labelledby="reading-title">
@@ -87,7 +88,7 @@
 <noscript><p class="notice">Campaign Crafter needs JavaScript to read your brief and draw the calendar.</p></noscript>
 </main>
 <footer>
-  <p>© 2026 <a href="https://jayantgoswami.com">Jayant Goswami</a></p>
+  <p>© Jayant Goswami</p>
   <nav aria-label="About this site"><a href="/privacy">Privacy</a><a href="/licence">Licence</a><span id="version"></span></nav>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>

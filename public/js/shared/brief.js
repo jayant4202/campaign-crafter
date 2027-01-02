@@ -5,6 +5,8 @@ import { clean, toTag } from "./text.js";
 import { parseMonth } from "./dates.js";
 
 export const MARKETS = { IN: "India", GB: "United Kingdom", GLOBAL: "Worldwide" };
+/** Used when nobody says how many posts they want. The brief screen shows it. */
+export const DEFAULT_CADENCE = "2 posts per week";
 const LIMITS = { brand: 60, description: 4000, goals: 1000, audience: 1000, outcomes: 1000, cadence: 300, palette: 200 };
 
 const lines = (s) => String(s).split("\n").map((l) => l.trim().replace(/^(?:[*•–\s-]|\d{1,2}[.)]\s)+(?=\S)/, "")).filter(Boolean);
@@ -45,15 +47,35 @@ function naturalCase(phrase, corpus) {
   return phrase[0].toLowerCase() + phrase.slice(1);
 }
 
+/** Splits at commas, then at “and”, unless that would break a name in two: “HR and finance heads”, “Class 11 and 12 students”. */
+const groupsIn = (s) => oneLine(s).split(/,|;/).flatMap((chunk) => { const parts = splitList(chunk); return parts.some((p) => p.length < 3 || /^\d/.test(p)) ? [chunk.trim()] : parts; }).filter(Boolean);
 function audiencesFrom(text, corpus) {
-  const out = lines(text).flatMap((l) => splitList(l.replace(/^(?:primary|secondary|tertiary|main|also)(?:\s+audience)?\s*:\s*/i, "").replace(/\.$/, "")));
-  return [...new Set(out.map((a) => naturalCase(a.replace(/^(?:potential|the|our)\s+/i, ""), corpus)))].filter((a) => a.length > 2 && a.split(/\s+/).length <= 6).slice(0, 6);
+  const out = lines(text).flatMap((l) => groupsIn(l.replace(/^(?:primary|secondary|tertiary|main|also)(?:\s+audience)?\s*:\s*/i, "").replace(/\.$/, "")));
+  return [...new Set(out.map((a) => naturalCase(a.replace(/^(?:(?:potential|the|our|mostly|mainly|especially)\s+)+/i, ""), corpus)))].filter((a) => a.length > 1 && a.length <= 70 && a.split(/\s+/).length <= 9).slice(0, 6);
 }
 
-const OFFER = /\b(?:promot(?:e|es|ing)|sell(?:s|ing)?|launch(?:es|ing)?|showcas(?:e|es|ing)|offer(?:s|ing)?|provid(?:e|es|ing)|mak(?:es|ing)|roast(?:s|ing)?|serv(?:es|ing)|stock(?:s|ing)?|products?\s*:|services?\s*:)\s+([^.;:\n!?]{3,140})/gi;
-const NOT_A_THING = /\b(it|to|that|which|you|we|they|their|them|sure|more|increase|grow|build|drive|better|by|from|with)\b|\d|%/i;
-function offersFrom(texts, corpus) {
-  const out = [];
+const OFFER = /\b(?:promot(?:e|es|ing)|sell(?:s|ing)?|launch(?:es|ing)?|showcas(?:e|es|ing)|offer(?:s|ing)?|provid(?:e|es|ing)|mak(?:es|ing)|(?:i|we) (?:make|bake|cook|teach|stitch)|roast(?:s|ing)?|serv(?:es|ing)|stock(?:s|ing)?|products?\s*:|services?\s*:)\s+([^.;:\n!?]{3,140})/gi;
+const NOT_A_THING = /\b(it|to|that|which|you|we|they|their|them|sure|more|increase|grow|build|drive|better|by|from|with)\b|^\d|%/i;
+// What the brief asks to leave out.
+const DONT = /\b(?:do not|don['’]?t|never|avoid)\b[^.;!\n]{0,200}/gi;
+const BANNED = /\b(?:do not|don['’]?t|never|avoid)\s+(?:using |saying |mentioning |use |say |mention |talk about )(?:the )?(?:words? |phrases? |any )?([^.;:!\n]{2,80})/gi;
+const NO_DATES = /\b(?:no|without|avoid|skip|do not (?:use|post|include|want)|don['’]?t (?:use|post|include|want))\s+(?:any\s+)?(?:other\s+)?(?:festivals?|occasions?|holidays?|festive)\b/i;
+export function rulesIn(text) {
+  const banned = [...String(text).matchAll(BANNED)].flatMap((m) => splitList(m[1])).map((w) => w.replace(/["“”'‘’]/g, "").replace(/^(?:the|any|or|words?)\s+/i, "").trim()).filter((w) => w.length > 2 && w.split(" ").length <= 3 && !/^(?:it|them|this|that)$/i.test(w));
+  return { banned: [...new Set(banned)].slice(0, 12), noDates: NO_DATES.test(text), other: (String(text).match(DONT) ?? []).some((d) => !new RegExp(BANNED.source, "i").test(d) && !NO_DATES.test(d)) };
+}
+const QUIET = /\b(?:funerals?|memorial services?|bereave\w*|grie(?:f|ving)|hospices?|cremat\w+|undertakers?|last rites|sombre|somber)\b/i;
+/** Trades with their own advertising rules. The code can't know them all, so it tells the person to check. */
+const TRADES = [
+  ["alcohol", /\b(?:whisk(?:e?y|ies)|beers?|wines?|vodka|rum|gin|brewery|breweries|distiller\w+|alcohol\w*|liquor)\b/i, "Alcohol advertising is restricted or banned in many places, including much of India. Check the rules before you publish."],
+  ["finance", /\b(?:mutual funds?|sips?|investments?|insurance|trading|stocks?|loans?|crypto\w*)\b/i, "Financial promotions usually need a risk statement and approval. Add yours to each post before you publish."],
+  ["health", /\b(?:clinics?|homoe?opath\w*|ayurved\w*|hospitals?|dental|dentists?|doctors?|medicines?|supplements?|pharma\w*)\b/i, "Health advertising has its own rules. Ask someone qualified to read these before you publish."],
+];
+
+const PERCENT_OFF = /\b\d{1,2} ?% off [^.,;:!?\n]{3,60}/gi;
+function offersFrom(said, corpus) {
+  const texts = said.map((x) => String(x).replace(DONT, " "));
+  const out = texts.flatMap((t) => oneLine(t).match(PERCENT_OFF) ?? []).map((x) => x.replace(/ (?:for|to|until|till|from|in|at|and|with|call|dm) .*$/i, "").replace(/ off (?:on |our |the |all )+/i, " off ").trim()).filter((x) => x.split(" ").length <= 6);
   for (const t of texts) for (const m of String(t).matchAll(OFFER)) {
     // Stop at a clause that describes the offer rather than naming it.
     const list = oneLine(m[1]).split(/ (?:for|to|that|which|with|from|in|at|across|through|by|as) /i)[0];
@@ -62,7 +84,8 @@ function offersFrom(texts, corpus) {
       if (p.length > 2 && p.split(/\s+/).length <= 5 && !NOT_A_THING.test(p)) out.push(p);
     }
   }
-  return [...new Map(out.map((x) => [x.toLowerCase(), x])).values()].slice(0, 4);
+  const all = [...new Map(out.map((x) => [x.toLowerCase(), x])).values()];
+  return all.filter((x) => !all.some((y) => y !== x && y.toLowerCase().endsWith(` ${x.toLowerCase()}`))).slice(0, 4); // “whisky” adds nothing beside “single malt whisky”
 }
 
 /** Splits prose into whole sentences. “Dr. Rao”, “J. Smith”, “Rs. 99” and “acme.com” don't end one. */
@@ -80,17 +103,29 @@ export function sentencesIn(text) {
   return rest ? [...out, `${rest}.`] : out;
 }
 
+/** How customers get in touch, if the description says: a website, phone number or email, exactly as written. */
+export function contactIn(text) {
+  const s = oneLine(text);
+  const web = /(?<![@\w.-])(?:https?:\/\/[^\s,;)]{4,200}|(?:www\.)?[a-z0-9-]{1,63}\.(?:com|in|co\.in|co\.uk|uk|org|net|shop|store)\b(?:\/[^\s,;)]{0,100})?)/i.exec(s)?.[0].replace(/[.!?]+$/, "");
+  if (web) return `Visit ${web}`;
+  const phone = /(?<![\w.])(?:\+\d{1,3}[ -]?)?\d(?:[ -]?\d){9,11}(?!\w)/.exec(s)?.[0];
+  if (phone) return `Call or message ${phone}`;
+  const email = /(?<![\w.%+-])[\w.%+-]{1,64}@[a-z0-9.-]{1,200}\.[a-z]{2,24}\b/i.exec(s)?.[0];
+  return email ? `Write to ${email}` : null;
+}
+
 export function analyseBrief(brief) {
   const corpus = [brief.description, brief.goals, brief.audience, brief.outcomes].join("\n");
   const brand = clean(brief.brand || detectBrand(brief.description, brief.fileName), LIMITS.brand);
   const sentences = sentencesIn(brief.description);
   const about = sentences.find((s) => s.length >= 30 && s.length <= 220 && (!brand || s.includes(brand))) ?? null;
-  const outcomes = goalsFrom(brief.outcomes);
+  const outcomes = goalsFrom(brief.outcomes), rules = rulesIn(`${corpus}\n${brief.cadence ?? ""}`), trade = TRADES.find(([, words]) => words.test(`${brand}\n${brief.description}`));
+  rules.banned = rules.banned.filter((w) => !brand.toLowerCase().includes(w.toLowerCase()));
   return {
     brand, tag: toTag(brand), about, goals: [...goalsFrom(brief.goals), ...outcomes].slice(0, 6),
     audiences: audiencesFrom(brief.audience, corpus),
     offers: offersFrom([brief.outcomes, brief.goals, brief.description], corpus),
-    market: brief.market, corpus: `${brand}\n${corpus}\n${brief.palette}`,
+    contact: contactIn(brief.description), ...rules, quiet: QUIET.test(corpus), trade: trade?.[0] ?? null, tradeNote: trade?.[2] ?? null, market: brief.market, corpus: `${brand}\n${corpus}\n${brief.palette}`,
   };
 }
 
@@ -99,13 +134,11 @@ export function validateBrief(raw) {
   const b = Object.fromEntries(Object.entries(LIMITS).map(([k, max]) => [k, clean(raw?.[k], max)]));
   b.market = typeof raw?.market === "string" && Object.hasOwn(MARKETS, raw.market) ? raw.market : "GLOBAL";
   b.month = typeof raw?.month === "string" && parseMonth(raw.month) ? raw.month : "";
+  b.cadence ||= DEFAULT_CADENCE; // the goals, audience and outcomes may be left empty: the writer has neutral words for each
   const errors = {};
   if (b.description.length < 20) errors.description = "Add a sentence or two about the company.";
   if (!b.brand) errors.brand = "Add the brand name to use in posts.";
-  if (!b.goals) errors.goals = "Add at least one goal.";
-  if (!b.audience) errors.audience = "Say who the posts are for.";
-  if (!b.outcomes) errors.outcomes = "Say what you want the month to achieve.";
-  if (!b.cadence) errors.cadence = "Say how many posts you want.";
+  else if (/<[^>]*>|lorem ipsum/i.test(b.brand)) errors.brand = "Use the brand name only, without code or filler text.";
   if (!b.month) errors.month = "Choose a month.";
   return { brief: b, errors, ok: !Object.keys(errors).length };
 }

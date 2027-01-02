@@ -1,6 +1,45 @@
 # Changelog
 Newest first. Format: [Keep a Changelog](https://keepachangelog.com). Details per version are in [VERSION-HISTORY](docs/engineering/VERSION-HISTORY.md).
 
+## [0.2.3] - 2027-01-02
+Six simulated visitors used the app from start to finish, from a first-timer to someone who reads source code for fun. This release fixes what stopped them. See [PERSONAS](docs/product/PERSONAS.md).
+
+### Security
+- Nothing can be sent before the page's code has loaded. An early tap used to put the brief in the web address.
+- Visitors on IPv6 are counted by network, so changing address no longer avoids the request limits.
+- The developer tools' 9 known vulnerabilities are gone, and CI now fails on high ones as well as critical. None of them were part of the live site.
+- Only real JSON is accepted, and code or filler text is refused as a brand name.
+
+### Fixed
+- "No Sunday" was read as *only* Sundays. "Every Tuesday, Thursday and Saturday" with a total, lists of dates and 30 or 31 posts were refused.
+- A second tab could overwrite newer work or bring back a cleared calendar.
+- Typing was lost on a reload until the first calendar was made.
+- A double tap on **Approve** approved and then un-approved a post.
+- On a phone, **Back** left the site instead of closing the post.
+- Weeks without posts collapsed in the calendar, and "Undo" split across lines on small phones.
+- Some damaged saved calendars left a page that did nothing.
+- Discounts ("50% off annual membership"), names with numbers ("Form 16 generator") and longer audiences were dropped from the posts.
+- Keyboard users lost their place after a rewrite, Undo, a failure or **Start over**. When zoomed in, the Approve bar hid the field being edited.
+- **Start over** soon after **Write another version** could lose the **Undo** button, and the calendar with it.
+- Errors stayed on fields that had been put right.
+
+### Added
+- Only a description and a brand name are needed. Everything else is optional.
+- Posts use the website, phone number or email in the description instead of leaving "[add link]" to fill in.
+- Words, weekdays and festivals the brief says to leave out are left out. The brief page lists them, and says when an instruction can't be followed.
+- Cures, guarantees and named rivals are always questioned, even when the brief says them.
+- Brands that speak to people in grief get a small set of quiet posts.
+- A reminder to check advertising rules for alcohol, finance and health brands, and a note when something you asked to promote isn't in any post.
+- Messages when text was too long to fit, when approved posts are about to be replaced, when editing removes an approval, and when the server is slow.
+- "Roz" and "hafte mein 3" are understood.
+
+### Changed
+- **Undo** stays for 30 seconds, and for as long as it has the pointer or the keyboard.
+- Short captions get a note and can be approved.
+- World Cancer Day and World Mental Health Day are only planned for fitness brands.
+- The footer has no link or year, like the other prototypes.
+- A full month is planned in about 3 ms instead of 20.
+
 ## [0.2.2] - 2026-12-26
 Nothing looks different for visitors.
 

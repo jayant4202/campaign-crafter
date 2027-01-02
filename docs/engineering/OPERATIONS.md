@@ -25,4 +25,4 @@
 - **Whole site:** disable the route in Cloudflare.
 
 ## Yearly upkeep
-Add next year's movable festival dates to `public/js/shared/occasions.js`, from two published calendars, and record them in [SOURCES](../../SOURCES.md). The form offers 12 months ahead. Dates now run to the end of 2028, so add the 2029 dates by the end of January 2028. A missing year is reported on the form, not guessed.
+Add next year's movable festival dates to `public/js/shared/occasions.js` (a new occasion also needs its words in `src/agents/occasionlines.js`), from two published calendars, and record them in [SOURCES](../../SOURCES.md). The form offers 12 months ahead. Dates now run to the end of 2028, so add the 2029 dates by the end of January 2028. A missing year is reported on the form, not guessed.

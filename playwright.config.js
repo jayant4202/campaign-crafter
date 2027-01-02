@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Runs against `wrangler dev` with a fresh local D1: the real Worker, headers, database and runtime.
-const PORT = 8816;
+const PORT = Number(process.env.E2E_PORT) || 8816; // another project may be using 8816
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,

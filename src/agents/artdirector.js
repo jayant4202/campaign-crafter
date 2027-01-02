@@ -2,7 +2,7 @@
 // so words are always real text and never misspelt inside a picture.
 import { hash } from "../../public/js/shared/text.js";
 import { parsePalette } from "../../public/js/shared/palette.js";
-import { OCCASIONS } from "../../public/js/shared/occasions.js";
+import { linesFor } from "./occasionlines.js";
 import { LAYOUTS } from "../../public/js/shared/art.js";
 
 const SUBJECTS = [
@@ -30,7 +30,7 @@ export function direct(posts, profile, paletteText) {
   let previous = -1;
   const art = posts.map((p, i) => {
     let motif = BY_ANGLE[p.angle] ?? main;
-    if (p.occasion) motif = OCCASIONS.find((x) => x.id === p.occasion.id).motif;
+    if (p.occasion) motif = linesFor(p.occasion.id).motif;
     else if (p.angle === "offer" || p.angle === "nudge") motif = subjectOf(p.theme, main) ?? main;
     let layout = (seed + i * 3 + p.day) % LAYOUTS.length;
     if (layout === previous) layout = (layout + 1) % LAYOUTS.length;

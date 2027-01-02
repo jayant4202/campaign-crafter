@@ -40,7 +40,7 @@ jobs:
           echo "cb49b7de5ee986510fe8666ca0273a6cc15eb82571f2f14832c9e8920751f3a4  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git --redact --verbose --exit-code 1 .
-      - name: Dependency audit (critical fails; the app ships no third-party code)
+      - name: Dependency audit (high or critical fails; the app ships no third-party code)
         run: npm run audit
       - name: Worker bundle check (no upload)
         run: npx wrangler deploy --dry-run --outdir dist

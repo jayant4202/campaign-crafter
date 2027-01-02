@@ -30,7 +30,7 @@ export class AppError extends Error {
   constructor(status, code, message, extra = {}) { super(message); Object.assign(this, { status, code, extra }); }
 }
 export async function readJson(request, maxBytes) {
-  if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) throw new AppError(415, "unsupported_media_type", "Send application/json.");
+  if (!/^application\/json\s*(?:;|$)/i.test(request.headers.get("content-type") || "")) throw new AppError(415, "unsupported_media_type", "Send application/json.");
   const tooLarge = () => new AppError(413, "too_large", "That brief is too long. Shorten the description and try again.");
   if (Number(request.headers.get("content-length") || 0) > maxBytes) throw tooLarge();
   // Read in pieces and stop at the limit, so a huge body without a length header can't fill memory.

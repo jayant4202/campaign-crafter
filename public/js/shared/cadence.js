@@ -9,6 +9,10 @@ const COUNT = /(?<![\d.]|weeks?\s)(\d{1,3})(?!\s*(?:weeks?|days?|months?|%)|\d)\
 const DAY_NAME = "(mon|tue|wed|thu|fri|sat|sun)(?:s|rs?|day|nesday|sday|rsday|urday)?s?";
 const DAY = new RegExp(`\\b${DAY_NAME}\\b`, "g");
 const DAY_SPAN = new RegExp(`\\b${DAY_NAME}\\s*(?:-|–|to|through|till|until)\\s*${DAY_NAME}\\b`, "g");
+const DAYS_SAID = `(?:${DAY_NAME.replace("(mon", "(?:mon")}|weekends?|weekdays?)`;
+const DAY_LIST = `${DAYS_SAID}(?:\\s*(?:,|and|or|&|-|–|to)\\s*${DAYS_SAID})*`;
+/** “no Sunday”, “not Mondays”, “without weekends”, “closed on Friday”, “Sunday off”. Read first, or the day looks like the only one wanted. */
+const DAY_OFF = new RegExp(`\\b(?:no|not|without|minus|closed|leave out)\\s+(?:posts?\\s+)?(?:on\\s+|any\\s+)?(${DAY_LIST})\\b|\\b(${DAY_LIST})\\s+(?:off|closed|holiday)\\b`, "g");
 const NOUN = /\b(post|time|reel|stor|carousel|piece)/;
 const MONTH_NAMES = MONTHS.map((m) => m.slice(0, 3).toLowerCase());
 
@@ -43,6 +47,8 @@ export function parseCadence(text, { year, month }, { maxPosts = 31 } = {}) {
   const days = daysIn(year, month);
   const notes = [];
   let s = ` ${String(text ?? "").toLowerCase()} `
+    .replace(/\bhaft[ea] (?:mein|me) (\d{1,2}|ek|do|teen|char|paanch)\b/g, "$1 per week").replace(/\broz(?:ana|aana)?(?: ek post)?\b/g, "every day")
+    .replace(/\b(ek|do|teen|char|paanch) per week\b/g, (_, w) => `${["ek", "do", "teen", "char", "paanch"].indexOf(w) + 1} per week`)
     .replace(/\bonce\b/g, "1 times").replace(/\btwice\b/g, "2 times").replace(/\bthrice\b/g, "3 times")
     .replace(/\ba couple of\b/g, "2").replace(/\bhalf a dozen\b/g, "6")
     .replace(new RegExp(`\\b(${Object.keys(NUMBERS).join("|")})\\b`, "g"), (w) => NUMBERS[w])
@@ -56,6 +62,7 @@ export function parseCadence(text, { year, month }, { maxPosts = 31 } = {}) {
   if (span) return { ok: false, error: `Choose one number, ${span[1]} or ${span[2]}, so the count is exact.` };
 
   const avoid = new Set(), skip = new Set();
+  s = s.replace(DAY_OFF, (_, a, b) => { weekdaysIn(a ?? b).forEach((d) => avoid.add(d)); return " "; });
   s = s.replace(/\b(?:(?:no posts?|none|nothing|not) (?:on|in|for|during)|avoid(?:ing)?|except(?: (?:on|in|for))?|excluding|skip(?:ping)?|but not(?: on| in)?)\s+([^.;\n]*?)(?=[.;\n]|$|,?\s*(?:and|then|but|plus)?\s*\d+\s+(?:posts?|times|more|extra|in|on)\b)/g, (_, rest) => {
     weekdaysIn(rest).forEach((d) => avoid.add(d));
     if (/\bweeks?\b/.test(rest)) weeksIn(rest, 0).forEach((w) => skip.add(w));
@@ -80,7 +87,9 @@ export function parseCadence(text, { year, month }, { maxPosts = 31 } = {}) {
   const listed = new RegExp(`\\bon\\s+(?:the\\s+)?((?:\\d{1,2}\\s*(?:,|and|&)\\s*(?:and\\s+)?)*\\d{1,2})\\s+(?:of\\s+)?(${MONTH_NAMES.join("|")})[a-z]*\\b`).exec(s);
   const ordinals = /\bweeks?\b/.test(s) ? [] : [...s.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)\b/g)].map((m) => Number(m[1]));
   if (listed && MONTH_NAMES.indexOf(listed[2]) !== month - 1) return { ok: false, error: `Those dates aren’t in ${MONTHS[month - 1]}. Change the dates or the month.` };
-  const exact = [...new Set(listed ? listed[1].match(/\d+/g).map(Number) : ordinals)].sort((a, b) => a - b);
+  const pairs = [...s.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH_NAMES.join("|")})[a-z]*\\b`, "g"))]; // “7 April, 14 April and 22 April”
+  if (pairs.length > 1 && pairs.some((p) => MONTH_NAMES.indexOf(p[2]) !== month - 1)) return { ok: false, error: `Some of those dates aren’t in ${MONTHS[month - 1]}. Change the dates or the month.` };
+  const exact = [...new Set(pairs.length > 1 ? pairs.map((p) => Number(p[1])) : listed ? listed[1].match(/\d+/g).map(Number) : ordinals)].sort((a, b) => a - b);
   if (exact.length) {
     if (exact.some((d) => d < 1 || d > days)) return { ok: false, error: `${MONTHS[month - 1]} has ${days} days. Check the dates.` };
     const said = [...s.matchAll(COUNT)].map((c) => Number(c[1])).find((n) => n !== 1 && n !== exact.length);
@@ -92,7 +101,7 @@ export function parseCadence(text, { year, month }, { maxPosts = 31 } = {}) {
   if (named.size) {
     const said = [...s.matchAll(COUNT)].map((c) => Number(c[1]));
     if (!said.length || (said.length === 1 && [1, named.size].includes(said[0]))) return fromDates(range(1, days).filter((d) => named.has(weekdayOf(year, month, d)) && usable(d)));
-    if (said.length === 1 && /\b(?:every|each) (?:mon|tue|wed|thu|fri|sat|sun)/.test(s)) return { ok: false, error: `That’s ${said[0]} posts on the same day. This version plans one post a day.` };
+    if (named.size === 1 && said.length === 1 && /\b(?:every|each) (?:mon|tue|wed|thu|fri|sat|sun)/.test(s)) return { ok: false, error: `That’s ${said[0]} posts on the same day. This version plans one post a day.` };
     // “10 posts on weekdays”: the days limit where posts can go; the count still decides how many.
     range(0, 6).filter((d) => !named.has(d)).forEach((d) => avoid.add(d));
   }
@@ -104,7 +113,14 @@ export function parseCadence(text, { year, month }, { maxPosts = 31 } = {}) {
   if (/\b(?:alternate days?|every other day)\b/.test(s)) return fromDates(range(1, days).filter((d) => d % 2 === 1 && usable(d)));
 
   const allowed = [0, 1, 2, 3].filter((w) => !skip.has(w));
-  const share = (n) => { const out = [0, 0, 0, 0]; spread(n, allowed).forEach((x, i) => { out[allowed[i]] = x; }); return finish(out); };
+  /** Splits a total by week. The last week is longer, so a full month puts the posts that don't fit there. */
+  const share = (n) => {
+    if (n > days) return { ok: false, error: `${MONTHS[month - 1]} has ${days} days, and this version plans one post a day.` };
+    const out = [0, 0, 0, 0], room = [0, 1, 2, 3].map((w) => { const [a, b] = weekRange(w, days); return range(a, b).filter(usable).length; });
+    spread(n, allowed).forEach((x, i) => { out[allowed[i]] = x; });
+    for (const from of allowed) for (const to of allowed) { const move = Math.min(out[from] - room[from], room[to] - out[to]); if (move > 0) { out[from] -= move; out[to] += move; } }
+    return finish(out);
+  };
   const counts = [...s.matchAll(COUNT)];
   if (!counts.length) {
     if (/\bevery 2 weeks\b/.test(s)) return finish([0, 1, 2, 3].map((w) => (w % 2 || skip.has(w) ? 0 : 1)));
@@ -157,6 +173,7 @@ export function parseCadence(text, { year, month }, { maxPosts = 31 } = {}) {
     target.forEach((w, k) => { weeks[w] = (weeks[w] ?? 0) + part[k]; });
     next = Math.max(...target) + 1;
   });
+  if (clauses.length === 1 && loose.length === 1 && !loose[0].each) return share(loose[0].n);
   for (const c of loose) {
     let open = allowed.filter((w) => weeks[w] === null);
     if (!open.length) open = allowed;

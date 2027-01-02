@@ -6,6 +6,7 @@ For anyone deciding what Campaign Crafter should do next. Technical detail is in
 |---|---|
 | [OVERVIEW](OVERVIEW.md) | What the original demo showed, what we changed, who it's for |
 | [ROADMAP](ROADMAP.md) | What's now, next and later, how success is measured, and the risks |
+| [PERSONAS](PERSONAS.md) | Who we simulate using the app before a release, how each behaves, and what they found |
 | [DECISIONS](DECISIONS.md) | Why it works the way it does, newest first |
 
 ## Product principles

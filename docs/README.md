@@ -4,7 +4,7 @@ Pick the section that matches your job. Each has its own index.
 
 | Section | For | Contents |
 |---|---|---|
-| [Product](product/README.md) | Product managers, marketers, anyone deciding what it should do | Overview, roadmap, decisions |
+| [Product](product/README.md) | Product managers, marketers, anyone deciding what it should do | Overview, roadmap, personas, decisions |
 | [Engineering](engineering/README.md) | Engineers, reviewers, operators | Architecture, setup, operations, testing, issues, version history, rollback |
 
 At the repository root: [README](../README.md), [CHANGELOG](../CHANGELOG.md), [SECURITY](../SECURITY.md), [PRIVACY](../PRIVACY.md), [SOURCES](../SOURCES.md), [LICENSE](../LICENSE).

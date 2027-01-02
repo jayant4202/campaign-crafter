@@ -78,13 +78,14 @@ export function posterText(post, brand) {
   const base = 930 - (rows.length - 1) * size;
   return [{ text: name, x: 72, y: 118, size: brandSize, weight: 600 }, ...rows.map((text, i) => ({ text, x: 68, y: base + i * size, size, weight: 800 }))];
 }
-export const posterInk = (post, colors) => readableOn([colors[0], colors[3], colors[2], colors[1]][(post.art?.tone ?? 0) % 4]);
+const toneOf = (art) => Math.abs(Math.trunc(Number(art?.tone) || 0)) % 4;
+export const posterInk = (post, colors) => readableOn([colors[0], colors[3], colors[2], colors[1]][toneOf(post.art)]);
 
 /** The artwork only, as a 1080×1080 SVG document. It holds no text from the user: the page adds the words as elements. */
 export function drawPoster(post, colors) {
   const [main, accent, dark, tint] = colors.map(safeHex);
   const art = post.art ?? { motif: "spark", layout: "rays", tone: 0, seed: 1 };
-  const bg = [main, tint, dark, accent][(Number(art.tone) || 0) % 4];
+  const bg = [main, tint, dark, accent][toneOf(art)];
   const ink = readableOn(bg);
   const byContrast = [main, accent, dark, tint, "#ffffff"].filter((c) => c !== bg).sort((a, b) => contrast(b, bg) - contrast(a, bg));
   // The motif takes the most vivid brand colour that still stands out; the second takes another.

@@ -32,7 +32,7 @@ test("E2E-03 missing details are named beside each field and focus moves to the 
   await page.goto("/");
   await page.getByRole("button", { name: "Create calendar" }).click();
   await expect(page.locator("#description-error")).not.toBeEmpty();
-  await expect(page.locator("#cadence-error")).not.toBeEmpty();
+  await expect(page.locator("#brand-error")).not.toBeEmpty(); await expect(page.locator("#goals-error")).toBeEmpty();
   await expect(page.getByLabel("Company description")).toBeFocused();
 });
 test("E2E-04 a .txt brief can be uploaded; other files are refused", async ({ page }) => {
@@ -95,7 +95,9 @@ test("E2E-11 typed text is never run as HTML", async ({ page }) => {
   await page.getByLabel("Brand name").fill(`<img src=x onerror=window.hacked=1>`);
   await page.getByLabel("Company goals").fill(`Grow <script>window.hacked=1</script> bookings`);
   await page.getByRole("button", { name: "Create calendar" }).click();
-  await page.locator(".tile, [role=alert]:visible").first().waitFor();
+  await expect(page.locator("#brand-error")).toContainText("without code");
+  await page.getByLabel("Brand name").fill(`Rajdoot "&' <3`); await page.getByRole("button", { name: "Create calendar" }).click();
+  await page.locator(".tile").first().waitFor();
   expect(await page.evaluate(() => window.hacked)).toBeUndefined();
   expect(problems.filter((p) => !/42\d/.test(p))).toEqual([]);
 });

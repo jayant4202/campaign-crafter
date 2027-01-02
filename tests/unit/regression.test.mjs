@@ -1,11 +1,12 @@
-// Faults found by trying to break the app. RG-01 to 14 fail on 0.1.2, RG-15 on 0.2.0, RG-16 on 0.2.1.
+// Faults found by trying to break the app. RG-01 to 14 fail on 0.1.2, RG-15 on 0.2.0, RG-16 on 0.2.1, RG-17 to 31 on 0.2.2.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { redraft, runCampaign } from "../../src/agents/orchestrator.js";
 import { SECTORS, sectorOf } from "../../src/agents/sectors.js";
 import { loadConfig } from "../../src/config.js";
 import { overBurst } from "../../src/lib/burst.js";
-import { analyseBrief, detectBrand, sentencesIn, validateBrief } from "../../public/js/shared/brief.js";
+import { network } from "../../src/lib/identity.js";
+import { analyseBrief, contactIn, DEFAULT_CADENCE, detectBrand, sentencesIn, validateBrief } from "../../public/js/shared/brief.js";
 import { parseCadence } from "../../public/js/shared/cadence.js";
 import { checkPost } from "../../public/js/shared/checker.js";
 import { missingMoving, occasionsIn } from "../../public/js/shared/occasions.js";
@@ -96,7 +97,7 @@ test("RG-14 hostile and odd requests never cause a server error", quiet(async ()
   // Sent as text: Node 24 can't write a list this deep, though a visitor can.
   const deep = `${"[".repeat(9000)}${"]".repeat(9000)}`, withDeep = (body) => JSON.stringify(body).replace('"DEEP"', deep);
   for (const field of ["brand", "description", "goals", "audience", "outcomes", "cadence", "palette", "market", "month"]) for (const value of odd) { const r = await app.post("/api/campaigns", { brief: { ...brief(), [field]: value } }); assert.ok([200, 422].includes(r.status), `${field} → ${r.status}`); }
-  for (const field of ["brand", "description", "goals", "month"]) assert.equal((await app.post("/api/campaigns", withDeep({ brief: { ...brief(), [field]: "DEEP" } }))).status, 422, `${field}, deeply nested`);
+  for (const field of ["brand", "description", "month"]) assert.equal((await app.post("/api/campaigns", withDeep({ brief: { ...brief(), [field]: "DEEP" } }))).status, 422, `${field}, deeply nested`);
   assert.ok((await app.post("/api/posts/redraft", withDeep({ brief: brief(), postId: "DEEP" }))).status < 500);
   for (const value of odd) { for (const body of [value, { brief: value }, { brief: brief(), postId: value, variant: value, avoid: value }]) { const r = await app.post("/api/posts/redraft", body ?? {}); assert.ok(r.status < 500, `redraft → ${r.status}`); } }
 }));
@@ -118,3 +119,75 @@ test("RG-16 reading a brief takes time in step with its length, whatever it hold
     assert.ok(big < 15 || big / small < 9, `${JSON.stringify(part)}: ${small.toFixed(1)} ms, then ${big.toFixed(1)} ms`);
   }
 });
+test("RG-17 a day to leave out is never read as the only day wanted", () => {
+  const cases = { "every day no sunday": [27, 6], "20 posts no sunday": [20, 6], "3 posts a week, no sunday": [12, 6], "daily, sunday off": [27, 6], "20 posts, not on sunday": [20, 6], "5 per week without saturday and sunday": [20, 5, 6], "2 posts a week, closed on monday": [8, 0], "roz ek post": [31], "hafte mein 3": [12] };
+  for (const [text, [total, ...avoid]] of Object.entries(cases)) { const c = parseCadence(text, MARCH); assert.equal(c.total, total, `${text}: ${c.error}`); assert.deepEqual(c.avoid.sort(), avoid, text); }
+  assert.equal(parseCadence("every sunday", MARCH).total, 4);
+});
+test("RG-18 a description and a name are enough for a calendar", quiet(async () => {
+  const b = validateBrief({ brand: "Asha Pickles", description: "I make mango pickle and papad at home, call 9823012345", month: "2027-03", market: "IN" }); assert.deepEqual(b.errors, {}); assert.equal(b.brief.cadence, DEFAULT_CADENCE);
+  const c = await runCampaign({ brief: b.brief, cfg }); assert.equal(c.posts.length, 8); assert.equal(c.stats.toConfirm, 0, "nothing for the person to fill in");
+  assert.ok(c.posts.some((p) => p.caption.includes("Call or message 9823012345")), "the phone number is used");
+}));
+test("RG-19 a discount in the brief reaches the posts and isn't questioned", quiet(async () => {
+  const b = validateBrief({ brand: "Iron House", description: "Iron House is a gym. New year offer 50% off annual membership, call 9823012345", cadence: "daily", month: "2027-03", market: "IN" }).brief;
+  assert.ok(analyseBrief(b).offers.includes("50% off annual membership")); const c = await runCampaign({ brief: b, cfg }), with50 = c.posts.filter((p) => p.caption.includes("50% off annual membership"));
+  assert.ok(with50.length); assert.ok(with50.every((p) => !p.findings.some((f) => ["offer", "number"].includes(f.code))));
+}));
+test("RG-20 contact details are found as written, quickly", () => {
+  for (const [text, want] of [["Shop at acme.in. Thanks", "Visit acme.in"], ["Mail hello@acme.in now", "Write to hello@acme.in"], ["call +91 98230 12345", "Call or message +91 98230 12345"], ["founded 2019, 40 staff", null]]) assert.equal(contactIn(text), want);
+  const t = performance.now(); for (const s of ["a-".repeat(2000), "1 ".repeat(2000), "a.".repeat(2000), "a@".repeat(2000)]) contactIn(s); assert.ok(performance.now() - t < 200);
+});
+test("RG-21 markup and filler are refused as a brand name", () => { for (const brand of ["<b>x</b>", "Lorem Ipsum"]) assert.ok(validateBrief(brief({ brand })).errors.brand, brand); assert.equal(validateBrief(brief({ brand: "A < B & Co" })).errors.brand, undefined); });
+test("RG-22 one IPv6 network counts as one visitor, and IPv4 addresses stay apart", quiet(async () => {
+  assert.equal(network("2001:db8:1:2:3:4:5:6"), network("2001:0db8:1:2::9")); assert.equal(network("2001:db8::1"), "2001:db8:0:0::/64"); assert.notEqual(network("2001:db8:1:2::1"), network("2001:db8:1:3::1")); assert.equal(network("203.0.113.7"), "203.0.113.7"); assert.equal(network("unknown"), "unknown");
+  const app = makeApp({ API_REQUESTS_PER_VISITOR_PER_MINUTE: "3" }), codes = [];
+  for (let i = 0; i < 5; i++) codes.push((await app.post("/api/campaigns", { brief: brief() }, { "cf-connecting-ip": `2001:db8:1:2::${i + 1}` })).status); assert.deepEqual(codes, [200, 200, 200, 429, 429]);
+}));
+test("RG-23 monitors can ask with HEAD, a wrong method names the right one, and look-alike JSON types are refused", quiet(async () => {
+  const app = makeApp({ API_BURST_PER_VISITOR_PER_MINUTE: "100000" }); assert.equal((await app.call("HEAD", "/api/health")).status, 200);
+  const r = await app.get("/api/campaigns"); assert.equal(r.status, 405); assert.equal(r.headers.get("allow"), "POST"); assert.equal((await app.post("/api/health", {})).headers.get("allow"), "GET, HEAD");
+  assert.equal((await app.post("/api/campaigns", { brief: brief() }, { "content-type": "application/jsonx" })).status, 415); assert.equal((await app.post("/api/campaigns", { brief: brief() }, { "content-type": "application/json; charset=utf-8" })).status, 200);
+}));
+test("RG-24 serious health days are left to health and fitness brands", quiet(async () => {
+  const feb = { cadence: "daily", month: "2027-02" }, names = async (over) => (await runCampaign({ brief: validateBrief(brief({ ...feb, ...over })).brief, cfg })).posts.map((p) => p.occasion?.name);
+  assert.ok(!(await names({})).includes("World Cancer Day"));
+}));
+test("RG-25 schedules with several weekdays, several dates or a full month are read", () => {
+  const APRIL = { year: 2027, month: 4 }, read = (t) => parseCadence(t, APRIL);
+  assert.deepEqual([read("12 posts every Tuesday, Thursday and Saturday").total, read("12 posts every Tuesday, Thursday and Saturday").avoid.sort()], [12, [0, 2, 4, 6]]);
+  assert.deepEqual(read("7 April, 14 April and 22 April").dates, [7, 14, 22]); assert.match(read("7 April and 3 May").error, /aren’t in April/);
+  assert.deepEqual(read("30 posts").weeks, [7, 7, 7, 9]); assert.equal(parseCadence("31 posts", MARCH).total, 31); assert.match(read("31 posts").error, /April has 30 days/);
+});
+test("RG-26 audiences keep their full wording, and things to promote may hold a number", () => {
+  const of = (over) => analyseBrief(validateBrief(brief(over)).brief), audiences = (audience) => of({ audience }).audiences;
+  assert.deepEqual(audiences("Parents of kids under 8 in Bengaluru"), ["parents of kids under 8 in Bengaluru"]); assert.deepEqual(audiences("HR and finance heads"), ["HR and finance heads"]); assert.deepEqual(audiences("Class 11 and 12 students"), ["class 11 and 12 students"]);
+  assert.ok(of({ outcomes: "Promote the free payroll audit and the Form 16 generator" }).offers.includes("Form 16 generator")); assert.deepEqual(of({ goals: "", description: "Glen Hill is a shop.", outcomes: "Promote single malt whisky and whisky" }).offers, ["single malt whisky"]);
+});
+test("RG-27 everything to promote appears in a post, or the person is told", quiet(async () => {
+  const outcomes = "Promote gift boxes, summer kurtas and cotton bags", run = async (cadence) => runCampaign({ brief: validateBrief(brief({ goals: "", outcomes, cadence, description: "Little Banyan is a shop in Pune.", brand: "Little Banyan", month: "2027-03" })).brief, cfg });
+  const many = await run("daily"); for (const thing of ["gift boxes", "summer kurtas", "cotton bags"]) assert.ok(many.posts.some((p) => p.caption.includes(thing)), thing);
+  assert.match((await run("1 post")).advice.join(" "), /No post mentions .*cotton bags/); assert.ok(!many.posts.some((p) => /the the/.test(p.caption)));
+  assert.ok(many.posts.every((p) => p.day <= 7 || p.angle !== "intro"), "introductions open the month");
+}));
+test("RG-28 cures, guarantees and named rivals are questioned even when the brief says them", () => {
+  const codes = (caption, corpus = "") => checkPost({ id: "a", theme: "News", caption: `Acme: ${caption}`, hashtags: [] }, { brand: "Acme", corpus, year: 2027 }).map((f) => f.code);
+  for (const claim of ["our treatment cures diabetes in weeks", "it has no side effects at all for anyone", "join our guaranteed rank batch this month"]) assert.ok(codes(claim, claim).includes("restricted"), claim);
+  assert.ok(codes("we are much better than Dr Batra’s and everyone knows").includes("rival")); assert.ok(!codes("fresh bread is better than stale bread, we think").includes("rival")); assert.deepEqual(codes("a secure, curated box for everyone who asks"), []);
+  assert.deepEqual(codes("It’s staying."), ["short"]);
+});
+test("RG-29 what the brief says to leave out is left out, or flagged", quiet(async () => {
+  const paint = validateBrief(brief({ brand: "Chroma Paints", description: "Chroma Paints sells wall paint. Do not use the word colour. Never mention discounts. Only Republic Day and no other festivals.", cadence: "daily", month: "2027-01" })).brief, p = analyseBrief(paint);
+  assert.deepEqual([p.banned, p.noDates], [["colour", "discounts"], true]); const c = await runCampaign({ brief: paint, cfg });
+  assert.deepEqual(c.posts.map((x) => x.occasion?.name).filter(Boolean), ["Republic Day"]); assert.ok(!c.posts.some((x) => /colour|discount/i.test(`${x.theme} ${x.caption}`)));
+  assert.ok(checkPost({ id: "a", theme: "x", caption: "Chroma Paints has a discount on every tin this week.", hashtags: [] }, { brand: "Chroma Paints", corpus: p.corpus, year: 2027, banned: p.banned }).some((f) => f.code === "banned"));
+  assert.deepEqual(analyseBrief(validateBrief(brief()).brief).banned, []);
+}));
+test("RG-30 a brand that speaks to people in grief gets quiet posts only", quiet(async () => {
+  const c = await runCampaign({ brief: validateBrief(brief({ brand: "Shanti Services", description: "Shanti Services arranges funerals in Pune. We provide hearse vans and prayer halls.", goals: "", outcomes: "", audience: "Grieving families", cadence: "12 posts", month: "2027-12" })).brief, cfg });
+  assert.equal(c.posts.length, 12); assert.ok(c.posts.every((p) => !p.occasion && ["value", "ask", "offer"].includes(p.angle) && !/[?!]|Tag |celebrat/.test(p.caption))); assert.match(c.advice[0], /about loss/);
+}));
+test("RG-31 trades with advertising rules come with advice, and alcohol skips Gandhi Jayanti", quiet(async () => {
+  const whisky = validateBrief(brief({ brand: "Glen Hill", description: "Glen Hill sells single malt whisky.", month: "2027-10", cadence: "daily" })).brief, c = await runCampaign({ brief: whisky, cfg });
+  assert.match(c.advice.join(" "), /Alcohol advertising/); assert.ok(!c.posts.some((p) => p.occasion?.name === "Gandhi Jayanti")); assert.equal(analyseBrief(validateBrief(brief()).brief).tradeNote, null);
+}));

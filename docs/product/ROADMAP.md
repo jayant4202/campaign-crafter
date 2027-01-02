@@ -12,9 +12,9 @@
 
 The original project's case study reports 65% less creation time. That is a result of the original, not of this prototype.
 
-## Now: 0.2.2
-- Saved work is safe, and anything replaced can be undone.
-- Captions for ten kinds of business, and festival dates to the end of 2028.
+## Now: 0.2.3
+- The faults six simulated visitors found are fixed ([PERSONAS](PERSONAS.md)).
+- Instructions to leave something out are followed, or the person is told they weren't.
 - Try the live site from a real phone and a VPN (owner).
 - Decide who may use the posts people export (CC-11, owner).
 
@@ -22,11 +22,17 @@ The original project's case study reports 65% less creation time. That is a resu
 - **AI trial** on the free allowance: 3 briefs, read by a person, with token use measured (CC-1). Needs the owner's approval.
 - Theme picker (Dark, Light, System), as on the portfolio. New prototypes start with it; this one predates the rule.
 - The three waiting dependency updates, one at a time, each with green CI first.
+- **Plan the current month**, using the days that are left (CC-18). Three of six visitors looked for it first.
+- **Captions for more trades**: health, education, children's shops and finance, with a call to action that follows the goal (CC-17).
+- More Indian and worldwide festivals, each from two sources (CC-8): Ugadi, Maha Shivratri, Ram Navami, Good Friday, Eid al-Adha, Guru Nanak Jayanti.
+- Keep approved posts when the brief changes.
 - Read a sample of sector captions with someone from each trade.
 
 ## Later
 - Per-platform versions (Instagram, LinkedIn, X) with their own limits.
-- Calendar file (`.ics`) export.
+- Calendar file (`.ics`) export, all posters in one download, and poster file names in the CSV.
+- Fill the whole form from a file with headings such as Goals and Audience.
+- A share button for phones, and your own picture on a poster.
 - Hindi captions.
 - Shared workspaces with sign-in. This would store personal data, so it brings encryption and a privacy review.
 - Paid tier after free trials, if there's demand.
